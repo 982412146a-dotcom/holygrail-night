@@ -68,3 +68,7 @@ jobs:
           body: |
             内容版本：${{ steps.diff.outputs.version }}
             自动抓取自线上站点。App 启动时会读取 dist/manifest.json，发现版本更高就自动热更新。
+
+      - name: 刷新 CDN 缓存
+        if: steps.diff.outputs.changed == 'true'
+        run: curl -sf "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/dist/manifest.json" > /dev/null || true
