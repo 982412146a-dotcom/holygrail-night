@@ -29,7 +29,7 @@ jobs:
       - run: pip install requests
 
       - name: 抓取线上站点
-        run: python3 tools/mirror_site.py --base "$SITE" --out dist/bundle
+        run: python3 tools/mirror_site.py --base "$SITE" --out dist/bundle --seeds tools/seeds.txt
 
       - name: 比较版本
         id: diff

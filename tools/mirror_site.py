@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-把线上站点整站抓成静态资源包（bundle/），供 APK 内置 / 热更新使用。
+把线上站点整站抓成静态资源包（bundle/）。
 
-必须在能访问目标域名的网络里运行（境外 VPS、GitHub Actions、或挂了代理的本机）。
+难点：立绘和音效是运行时用模板字符串拼出来的（assets/portraits/${id}.webp、
+assets/sprites/${id}_portrait.png 之类），纯链接爬虫抓不到。所以这里做了两件事：
+  1. --seeds 传入已知文件清单，逐条拉取（保证老素材一个不落）
+  2. 从 index.html 里反推从者 id，按命名规则生成候选路径，探测存在即下载
 
 用法：
-    python3 tools/mirror_site.py --base https://holygrailwargame.cupnight.workers.dev/ --out dist/bundle
-
-抓取范围：HTML 里引用的 js/css/图片/字体/音频，以及 CSS 里 url() 引用的资源，
-自动递归、去重，并把同源绝对地址改写成相对路径，保证离线可用。
+    python3 tools/mirror_site.py --base https://... --out dist/bundle --seeds tools/seeds.txt
 """
 import argparse
 import hashlib
@@ -17,26 +17,41 @@ import os
 import re
 import sys
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 
 import requests
 
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
 
 HTML_ATTR = re.compile(r'(?:src|href)\s*=\s*["\']([^"\']+)["\']', re.I)
 CSS_URL = re.compile(r'url\(\s*["\']?([^"\')]+)["\']?\s*\)', re.I)
 TEXT_EXT = {"html", "htm", "js", "mjs", "css", "json", "txt", "xml", "svg", "webmanifest", "map"}
 SKIP_PREFIX = ("data:", "blob:", "javascript:", "mailto:", "tel:", "#", "about:")
 
+# 素材命名规则（从代码 url(assets/portraits/${id}.webp) 等推断）
+ASSET_PATTERNS = [
+    "assets/portraits/{id}.webp",
+    "assets/sprites/{id}.png",
+    "assets/sprites/{id}_portrait.png",
+    "assets/sprites/{id}_attack.png",
+    "assets/sprites/{id}_np.png",
+    "assets/sound/{id}.mp3",
+]
+
 
 class Mirror:
-    def __init__(self, base, out):
+    def __init__(self, base, out, seeds=None, workers=10):
         self.base = base if base.endswith("/") else base + "/"
         self.origin = "{0.scheme}://{0.netloc}".format(urllib.parse.urlparse(self.base))
         self.out = out
+        self.seeds = seeds or []
+        self.workers = workers
         self.seen = set()
         self.saved = []
         self.session = requests.Session()
         self.session.headers.update({"User-Agent": UA})
+        self.probed = False
 
     def local_path(self, url):
         p = urllib.parse.urlparse(url)
@@ -45,36 +60,21 @@ class Mirror:
             path += "index.html"
         if not os.path.splitext(path)[1]:
             path += ".html"
-        rel = path.lstrip("/")
-        return rel
+        return path.lstrip("/")
 
     def save(self, url, resp):
         rel = self.local_path(url)
         full = os.path.join(self.out, rel)
         os.makedirs(os.path.dirname(full) or self.out, exist_ok=True)
-        data = resp.content
         ext = rel.rsplit(".", 1)[-1].lower()
         if ext in TEXT_EXT:
-            text = resp.text
-            text = self.rewrite(text)
+            text = resp.text.replace(self.origin + "/", "/").replace(self.origin, "")
             with open(full, "w", encoding="utf-8") as f:
                 f.write(text)
         else:
             with open(full, "wb") as f:
-                f.write(data)
+                f.write(resp.content)
         self.saved.append(rel)
-        return rel
-
-    def rewrite(self, text):
-        """把同源绝对地址替换成相对路径"""
-        def sub(m):
-            u = m.group(0)
-            for skip in SKIP_PREFIX:
-                if u.lstrip("\"'").startswith(skip):
-                    return m.group(0)
-            return m.group(0).replace(self.origin + "/", "/").replace(self.origin, "")
-        text = re.sub(re.escape(self.origin) + r'[^\s"\'<>)]*', lambda m: m.group(0).replace(self.origin, ""), text)
-        return text
 
     def fetch(self, url):
         if url in self.seen:
@@ -86,62 +86,84 @@ class Mirror:
             print("  ! fail", url, e)
             return None
         if r.status_code != 200:
-            print("  ! http", r.status_code, url)
             return None
-        rel = self.save(url, r)
-        print("  +", rel, len(r.content), "bytes")
-        return r, url
+        self.save(url, r)
+        print("  +", self.local_path(url), len(r.content), "bytes")
+        return r
 
-    def collect_links(self, resp, url):
+    def links_from(self, resp, url):
         ctype = resp.headers.get("content-type", "")
         out = []
         if "html" in ctype or url.endswith((".html", ".htm")) or url.endswith("/"):
-            out = HTML_ATTR.findall(resp.text)
-        elif "css" in ctype or url.endswith(".css"):
-            out = CSS_URL.findall(resp.text)
-        elif "javascript" in ctype or url.endswith((".js", ".mjs")):
-            # 打包产物里常见 "/assets/xxx.abc123.png" 之类的绝对资源引用
-            out = re.findall(r'["\'](/[A-Za-z0-9_\-./]+\.(?:png|jpg|jpeg|webp|gif|svg|json|woff2?|ttf|otf|mp3|ogg|wav))["\']', resp.text)
+            out += HTML_ATTR.findall(resp.text)
+            out += re.findall(
+                r'["\']([A-Za-z0-9_\-./]+\.(?:png|jpe?g|webp|gif|svg|mp3|ogg|wav|woff2?|ttf|otf|json))["\']',
+                resp.text)
+        if "css" in ctype or url.endswith(".css"):
+            out += CSS_URL.findall(resp.text)
         return out
+
+    def probe_ids(self, text):
+        ids = set(re.findall(r'([a-z][a-z0-9_]{2,24})\s*:\s*\{', text))
+        print("  反推出 {} 个候选 id".format(len(ids)))
+        urls = []
+        for i in sorted(ids):
+            for pat in ASSET_PATTERNS:
+                urls.append(self.base + pat.format(id=i))
+        return urls
 
     def run(self):
         os.makedirs(self.out, exist_ok=True)
-        queue = [self.base]
-        while queue:
-            url = queue.pop(0)
-            got = self.fetch(url)
-            if not got:
-                continue
-            resp, cur = got
-            for link in self.collect_links(resp, cur):
-                link = link.strip()
-                if not link or link.startswith(SKIP_PREFIX):
+        todo = list(dict.fromkeys([self.base] + [self.base + s for s in self.seeds]))
+        while todo:
+            wave = todo[: self.workers * 3]
+            todo = todo[self.workers * 3:]
+            with ThreadPoolExecutor(max_workers=self.workers) as ex:
+                results = list(ex.map(self.fetch, wave))
+            for url, resp in zip(wave, results):
+                if resp is None:
                     continue
-                absu = urllib.parse.urljoin(cur, link)
-                if not absu.startswith(self.origin):
-                    continue
-                absu = absu.split("#")[0]
-                if absu not in self.seen:
-                    queue.append(absu)
+                if (not self.probed) and "text/html" in resp.headers.get("content-type", ""):
+                    self.probed = True
+                    todo += self.probe_ids(resp.text)
+                for link in self.links_from(resp, url):
+                    link = link.strip()
+                    if not link or link.startswith(SKIP_PREFIX):
+                        continue
+                    absu = urllib.parse.urljoin(url, link).split("#")[0]
+                    if absu.startswith(self.origin) and absu not in self.seen:
+                        todo.append(absu)
         print("\n共保存 {} 个文件 → {}".format(len(self.saved), self.out))
+
+
+def content_version(folder, files):
+    h = hashlib.sha256()
+    for rel in sorted(files):
+        with open(os.path.join(folder, rel), "rb") as f:
+            h.update(rel.encode())
+            h.update(f.read())
+    return h.hexdigest()[:12]
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True)
     ap.add_argument("--out", default="dist/bundle")
+    ap.add_argument("--seeds", default=None)
+    ap.add_argument("--workers", type=int, default=10)
     a = ap.parse_args()
-    m = Mirror(a.base, a.out)
+
+    seeds = []
+    if a.seeds and os.path.isfile(a.seeds):
+        with open(a.seeds, encoding="utf-8") as f:
+            seeds = [l.strip() for l in f if l.strip()]
+
+    m = Mirror(a.base, a.out, seeds, a.workers)
     m.run()
-    # 版本号：按文件内容排序后取哈希
-    h = hashlib.sha256()
-    for rel in sorted(m.saved):
-        with open(os.path.join(a.out, rel), "rb") as f:
-            h.update(rel.encode())
-            h.update(f.read())
-    ver = h.hexdigest()[:12]
+
+    ver = content_version(a.out, m.saved)
     os.makedirs("dist", exist_ok=True)
-    with open("dist/version.txt", "w") as f:
+    with open("dist/version.txt", "w", encoding="utf-8") as f:
         f.write(ver)
     print("内容版本:", ver)
     return 0
