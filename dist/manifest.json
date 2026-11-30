@@ -1,7 +1,7 @@
 {
-  "version": "--version",
-  "zip": "bundle.zip",
-  "sha256": "34d039caf379967a186a6f4ddbd4ba9c20dc5816c2c014393b6003e4fd174ab6",
+  "version": "8f04845ff8da",
+  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/v8f04845ff8da/bundle.zip",
+  "sha256": "ee663c0d4512041260fa8fd26cec9a9f2810c1b4ea43c2b55d46ffa000d9d535",
   "note": "圣杯满溢之夜 资源包",
-  "updated_at": "2026-11-30T08:16:45Z"
+  "updated_at": "2026-11-30T08:21:34Z"
 }
