@@ -66,14 +66,11 @@ class Mirror:
         rel = self.local_path(url)
         full = os.path.join(self.out, rel)
         os.makedirs(os.path.dirname(full) or self.out, exist_ok=True)
-        ext = rel.rsplit(".", 1)[-1].lower()
-        if ext in TEXT_EXT:
-            text = resp.text.replace(self.origin + "/", "/").replace(self.origin, "")
-            with open(full, "w", encoding="utf-8") as f:
-                f.write(text)
-        else:
-            with open(full, "wb") as f:
-                f.write(resp.content)
+        # 一律按原始字节落盘再改写绝对地址：任何解码/重编码都会把 UTF-8 内容
+        # 变成双重编码（韩文/中文全部乱码），必须避免
+        data = resp.content.replace((self.origin + "/").encode(), b"/").replace(self.origin.encode(), b"")
+        with open(full, "wb") as f:
+            f.write(data)
         self.saved.append(rel)
 
     def fetch(self, url):
