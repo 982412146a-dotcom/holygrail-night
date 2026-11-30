@@ -1,0 +1,70 @@
+name: 抓取版本并发布资源包
+
+on:
+  schedule:
+    # 每天北京时间 01:00 检查一次
+    - cron: "0 17 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "dist/**"
+
+permissions:
+  contents: write
+
+env:
+  SITE: https://holygrailwargame.cupnight.workers.dev/
+
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install requests
+
+      - name: 抓取线上站点
+        run: python3 tools/mirror_site.py --base "$SITE" --out dist/bundle
+
+      - name: 比较版本
+        id: diff
+        run: |
+          NEW=$(cat dist/version.txt)
+          OLD=$(git show HEAD:dist/version.txt 2>/dev/null || echo none)
+          echo "old=$OLD  new=$NEW"
+          echo "version=$NEW" >> "$GITHUB_OUTPUT"
+          [ "$OLD" != "$NEW" ] && echo "changed=true" >> "$GITHUB_OUTPUT" || echo "changed=false" >> "$GITHUB_OUTPUT"
+
+      - name: 生成资源包与清单
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          python3 tools/make_dist.py \
+            --version "${{ steps.diff.outputs.version }}" \
+            --zip-url "https://github.com/${{ github.repository }}/releases/download/v${{ steps.diff.outputs.version }}/bundle.zip"
+
+      - name: 提交版本号
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name  "grail-bot"
+          git config user.email "grail-bot@users.noreply.github.com"
+          git add dist/version.txt dist/manifest.json
+          git commit -m "sync: ${{ steps.diff.outputs.version }}" || true
+          git push || true
+
+      - name: 发布资源包
+        if: steps.diff.outputs.changed == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.diff.outputs.version }}
+          name: 资源包 ${{ steps.diff.outputs.version }}
+          files: |
+            dist/bundle.zip
+            dist/manifest.json
+          body: |
+            内容版本：${{ steps.diff.outputs.version }}
+            自动抓取自线上站点。App 启动时会读取 dist/manifest.json，发现版本更高就自动热更新。
