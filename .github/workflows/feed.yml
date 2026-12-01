@@ -34,6 +34,9 @@ jobs:
       - name: 写入职阶 / 从者补丁
         run: python3 tools/apply_patch.py --bundle dist/bundle --patch patch
 
+      - name: 移除未引用的精灵图（88MB 死资源）
+        run: rm -rf dist/bundle/assets/sprites
+
       - name: 比较版本
         id: diff
         run: |
@@ -54,9 +57,14 @@ jobs:
       - name: 生成资源包与清单
         if: steps.diff.outputs.changed == 'true'
         run: |
+          git show HEAD:dist/files.json > dist/prev_files.json 2>/dev/null || true
+          PREV=$(cat dist/version.txt 2>/dev/null || echo none)
           python3 tools/make_dist.py \
             --version "${{ steps.diff.outputs.release }}" \
             --zip-url "https://github.com/${{ github.repository }}/releases/download/v${{ steps.diff.outputs.release }}/bundle.zip" \
+            --delta-url "https://github.com/${{ github.repository }}/releases/download/v${{ steps.diff.outputs.release }}/bundle-delta.zip" \
+            --prev-files dist/prev_files.json \
+            --prev-version "$PREV" \
             --note "圣杯满溢之夜 资源包（含从者 / 职阶补丁）"
 
       - name: 提交版本号
@@ -65,7 +73,7 @@ jobs:
           cp patch/marker.txt dist/patched.txt
           git config user.name  "grail-bot"
           git config user.email "grail-bot@users.noreply.github.com"
-          git add dist/version.txt dist/patched.txt dist/manifest.json
+          git add dist/version.txt dist/patched.txt dist/manifest.json dist/files.json
           git commit -m "sync: ${{ steps.diff.outputs.release }} (补丁已内置)" || true
           git push || true
 
@@ -77,6 +85,7 @@ jobs:
           name: 资源包 ${{ steps.diff.outputs.release }}
           files: |
             dist/bundle.zip
+            dist/bundle-delta.zip
             dist/manifest.json
           body: |
             内容版本：${{ steps.diff.outputs.release }}（上游 ${{ steps.diff.outputs.upstream }}）

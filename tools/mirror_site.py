@@ -32,10 +32,6 @@ SKIP_PREFIX = ("data:", "blob:", "javascript:", "mailto:", "tel:", "#", "about:"
 # 素材命名规则（从代码 url(assets/portraits/${id}.webp) 等推断）
 ASSET_PATTERNS = [
     "assets/portraits/{id}.webp",
-    "assets/sprites/{id}.png",
-    "assets/sprites/{id}_portrait.png",
-    "assets/sprites/{id}_attack.png",
-    "assets/sprites/{id}_np.png",
     "assets/sound/{id}.mp3",
 ]
 
