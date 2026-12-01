@@ -58,7 +58,8 @@ jobs:
         if: steps.diff.outputs.changed == 'true'
         run: |
           git show HEAD:dist/files.json > dist/prev_files.json 2>/dev/null || true
-          PREV=$(cat dist/version.txt 2>/dev/null || echo none)
+          PREV=$(git show HEAD:dist/manifest.json 2>/dev/null | python3 -c "import json,sys;print(json.load(sys.stdin).get('version','none'))" 2>/dev/null || echo none)
+          echo "增量基准版本=$PREV"
           python3 tools/make_dist.py \
             --version "${{ steps.diff.outputs.release }}" \
             --zip-url "https://github.com/${{ github.repository }}/releases/download/v${{ steps.diff.outputs.release }}/bundle.zip" \
@@ -75,6 +76,7 @@ jobs:
           git config user.email "grail-bot@users.noreply.github.com"
           git add dist/version.txt dist/patched.txt dist/manifest.json dist/files.json
           git commit -m "sync: ${{ steps.diff.outputs.release }} (补丁已内置)" || true
+          git pull --rebase origin main || true
           git push || true
 
       - name: 发布资源包
