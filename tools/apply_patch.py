@@ -399,7 +399,10 @@ def main():
         if "?'pt':'en'}catch(e){}" in html:
             html = html.replace("?'pt':'en'}catch(e){}", "?'pt':'zhs'}catch(e){}")
             fixed += 1
-        html = "<!--HG-SCEN2-->" + html
+        if "/*HG-SCEN*/" in html:
+            html = html.replace("/*HG-SCEN*/", "/*HG-SCEN*/ /*HG-SCEN2*/", 1)
+        else:
+            html = html.replace("const cn0=x=>", "/*HG-SCEN2*/\nconst cn0=x=>", 1)
         open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
         print("  剧本修正 {} 处（Beast 被动/成长取英雄、默认中文）".format(fixed))
 
