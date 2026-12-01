@@ -29,6 +29,7 @@ MARK = "/*HG-PATCH-CLASSES*/"
 MARK_FACES = "/*HG-PATCH-FACES*/"
 MARK_BOOST = "/*HG-PATCH-BOOST*/"
 MARK_AVATAR = "/*HG-PATCH-AVATAR*/"
+MARK_TRAITS = "/*HG-PATCH-TRAITS*/"
 
 
 def main():
@@ -162,8 +163,43 @@ def main():
             avatars = 1
             open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
 
-    print("apply_patch: index 改动 {} 处，立绘新增/更新 {} 张，头像 {} 处，加权 {} 处，全头像 {} 处".format(
-        changed, copied, faces, boosted, avatars))
+    # 额外职阶特性：盾兵守家强但退不掉、降临者越打越强、伪装者假职阶 + 首发奇袭
+    html = open(idx, "rb").read().decode("utf-8", "surrogateescape")
+    traits = 0
+    if MARK_TRAITS not in html:
+        reps = [
+            ("function clsBonus(h,P){ return h.cls==='caster'? PV(P[3])*1.2 : MAGE_BERSERK[h.id]? PV(P[3])*2.0 : h.cls==='shadow'? PV(P[1])*1.0 : 0; }",
+             "function clsBonus(h,P){ const b=h.cls==='caster'?PV(P[3])*1.2:MAGE_BERSERK[h.id]?PV(P[3])*2.0:h.cls==='shadow'?PV(P[1])*1.0:0;"
+             " if(h.cls==='shielder') return b+PV(P[2])*.9+PV(P[0])*.2;"
+             " if(h.cls==='foreigner') return b+PV(P[3])*1.0;"
+             " if(h.cls==='pretender') return b+PV(P[3])*.6+PV(P[1])*.3; return b; }"),
+            ("function clsEdge(h,r,def,breach,ws){ return h.cls==='caster'?(def&&!breach?(ws?12:4):0) : h.cls==='bow'&&r!=null&&r<=2?7 : 0; }",
+             "function clsEdge(h,r,def,breach,ws){"
+             " if(h.cls==='shielder') return def&&!breach?(ws?14:9):3;"
+             " if(h.cls==='foreigner') return r!=null&&r>=3?5:1;"
+             " if(h.cls==='pretender') return r===1?8:0;"
+             " return h.cls==='caster'?(def&&!breach?(ws?12:4):0):h.cls==='bow'&&r!=null&&r<=2?7:0; }"),
+            ("const fleeP=(h,P,ud=true)=>h.sp==='escape'?1:Math.min(.95,.45+PV(P[1])*.05+SV(h,'ride')*.03+SV(h,'evade')*.02+(ud?.08*udF(h):0));",
+             "const fleeP=(h,P,ud=true)=>h.sp==='escape'?1:Math.min(.95,.45+PV(P[1])*.05+SV(h,'ride')*.03+SV(h,'evade')*.02+(ud?.08*udF(h):0)+(h.cls==='pretender'?.12:0)-(h.cls==='shielder'?.08:0));"),
+            ("const cn0=x=>x&&x.mname!==undefined&&CLS[x.cls]&&CLS[x.cls].sp&&!x.revealed&&!x.clsKnown?'???':CLS[x.cls].n;",
+             "const cn0=x=>{ if(x&&x.mname!==undefined&&CLS[x.cls]&&x.cls==='pretender'&&!x.revealed&&!x.clsKnown){"
+             " const F=['sword','lance','bow','rider','caster','shadow','berserk'];"
+             " const t=String(x.hero||x.id||''); let k=0; for(let i=0;i<t.length;i++)k=(k*31+t.charCodeAt(i))%997;"
+             " return CLS[F[k%7]].n; }"
+             " return x&&x.mname!==undefined&&CLS[x.cls]&&CLS[x.cls].sp&&!x.revealed&&!x.clsKnown?'???':CLS[x.cls].n; };"),
+        ]
+        nrep = 0
+        for old_s, new_s in reps:
+            if old_s in html:
+                html = html.replace(old_s, new_s)
+                nrep += 1
+        if nrep:
+            html = MARK_TRAITS + html
+            traits = 1
+            open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
+
+    print("apply_patch: index 改动 {} 处，立绘新增/更新 {} 张，头像 {} 处，加权 {} 处，全头像 {} 处，职阶特性 {}".format(
+        changed, copied, faces, boosted, avatars, traits))
     return 0
 
 
