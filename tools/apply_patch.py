@@ -28,6 +28,7 @@ NEW_ARR = ("['sword','lance','bow','rider','caster','shadow','berserk','judge','
 MARK = "/*HG-PATCH-CLASSES*/"
 MARK_FACES = "/*HG-PATCH-FACES*/"
 MARK_BOOST = "/*HG-PATCH-BOOST*/"
+MARK_AVATAR = "/*HG-PATCH-AVATAR*/"
 
 
 def main():
@@ -138,7 +139,31 @@ def main():
                 boosted = 1
                 open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
 
-    print("apply_patch: index 改动 {} 处，立绘新增/更新 {} 张，头像 {} 处，加权 {} 处".format(changed, copied, faces, boosted))
+    # 图鉴的"未遇见"占位与羁绊候选卡片：都改成显示从者自己的头像
+    html = open(idx, "rb").read().decode("utf-8", "surrogateescape")
+    avatars = 0
+    if MARK_AVATAR not in html:
+        old_unk = "faceHtml(null,48,{unk:true})"
+        old_card = ("<button type=\"button\" class=\"bp-card${p>=1?' sure':''}${cur===x.id?' on':''}\""
+                    " data-b=\"${x.id}\"><b>${esc(x.name)}</b><small>${esc(Sim.CLS[x.cls].n)} · ${bondPct(p)}</small></button>")
+        new_card = ("<button type=\"button\" class=\"bp-card${p>=1?' sure':''}${cur===x.id?' on':''}\""
+                    " data-b=\"${x.id}\" style=\"display:flex;align-items:center;gap:8px\">${faceHtml(x.id,30)}"
+                    "<span style=\"display:flex;flex-direction:column;min-width:0\"><b>${esc(x.name)}</b>"
+                    "<small>${esc(Sim.CLS[x.cls].n)} · ${bondPct(p)}</small></span></button>")
+        changed_avatar = False
+        if old_unk in html:
+            html = html.replace(old_unk, "faceHtml(x.id,48)")
+            changed_avatar = True
+        if old_card in html:
+            html = html.replace(old_card, new_card)
+            changed_avatar = True
+        if changed_avatar:
+            html = MARK_AVATAR + html
+            avatars = 1
+            open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
+
+    print("apply_patch: index 改动 {} 处，立绘新增/更新 {} 张，头像 {} 处，加权 {} 处，全头像 {} 处".format(
+        changed, copied, faces, boosted, avatars))
     return 0
 
 
