@@ -32,6 +32,7 @@ MARK_AVATAR = "/*HG-PATCH-AVATAR*/"
 MARK_TRAITS = "/*HG-PATCH-TRAITS*/"
 MARK_BTEXT = "/*HG-PATCH-BTEXT*/"
 MARK_LINES = "/*HG-AUTOLINES*/"
+MARK_AOKO = "/*HG-AOKO*/"
 
 
 def main():
@@ -234,8 +235,49 @@ def main():
             btext = 1
             open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
 
-    print("apply_patch: index 改动 {} 处，立绘新增/更新 {} 张，头像 {} 处，加权 {} 处，全头像 {} 处，职阶特性 {} 处，战斗台词 {}".format(
-        changed, copied, faces, boosted, avatars, traits, btext))
+    # 苍崎青子：第一次解放宝具变身，强化 + 第二宝具
+    html = open(idx, "rb").read().decode("utf-8", "surrogateescape")
+    aoko = 0
+    if MARK_AOKO not in html:
+        if "function clsBonus(h,P){" in html and "function clsEdge(h,r,def,breach,ws){" in html:
+            html = html.replace("function clsBonus(h,P){", "function clsBonus0(h,P){", 1)
+            html = html.replace("function clsEdge(h,r,def,breach,ws){",
+                MARK_AOKO+"function clsBonus(h,P){ const v=clsBonus0(h,P);"
+                " return v+(h&&h.id==='aozakiaoko'&&typeof S!=='undefined'&&S&&S.flags&&S.flags.aoko2?6:0); }\n"
+                "function clsEdge(h,r,def,breach,ws){", 1)
+            aoko += 1
+        if "function npBase(b,side){" in html and "function npHit(b,side,x){" in html:
+            html = html.replace("function npBase(b,side){", "function npBase0(b,side){", 1)
+            html = html.replace("function npHit(b,side,x){",
+                MARK_AOKO+"function npBase(b,side){ const s=npSide(b,side);"
+                " const m=(s.h&&s.h.id==='aozakiaoko'&&S&&S.flags&&S.flags.aoko2)?1.45:1;"
+                " return Math.round(npBase0(b,side)*m); }\n"
+                "function npHit(b,side,x){", 1)
+            aoko += 1
+        old_art = "const artOf=h=>({...h.art,...(ARTX[h.id]||{r:'C',k:'특수',x:h.art.d}),d:(ARTX[h.id]||{}).x||h.art.d});"
+        new_art = ("const artOf=h=>(h.id==='aozakiaoko'&&typeof S!=='undefined'&&S&&S.flags&&S.flags.aoko2)"
+                   "?{n:'第五魔法·青',d:'把整条时间线收束成一道青色的光',r:'EX',k:'특수',x:'把整条时间线收束成一道青色的光'}"
+                   ":({...h.art,...(ARTX[h.id]||{r:'C',k:'특수',x:h.art.d}),d:(ARTX[h.id]||{}).x||h.art.d});")
+        if old_art in html:
+            html = html.replace(old_art, new_art, 1)
+            aoko += 1
+        pay = html.find("function npPay(b,react){")
+        if pay >= 0:
+            at = html.find("w.npN=(w.npN||0)+1;", pay)
+            if at > 0:
+                ins = ("w.npN=(w.npN||0)+1;"
+                       " if(h.id==='aozakiaoko'&&!(S.flags&&S.flags.aoko2)){ S.flags.aoko2=1; b.aoko2=1; w.hp=clamp(w.hp+18);"
+                       " log('苍崎青子——第五法，开。青色的回路爬上全身。','war');"
+                       " log('「第五魔法·青」——第二宝具，解锁。','war'); }")
+                html = html[:at] + ins + html[at+len("w.npN=(w.npN||0)+1;"):]
+                aoko += 1
+        if aoko:
+            html = MARK_AOKO + html
+            open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
+            print("  青子变身补丁 {} 处".format(aoko))
+
+    print("apply_patch: index 改动 {} 处，立绘新增/更新 {} 张，头像 {} 处，加权 {} 处，全头像 {} 处，职阶特性 {} 处，战斗台词 {} · 青子 {}".format(
+        changed, copied, faces, boosted, avatars, traits, btext, aoko))
     return 0
 
 
