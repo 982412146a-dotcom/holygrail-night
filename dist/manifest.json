@@ -1,13 +1,13 @@
 {
-  "version": "p30-108daaf57fed",
-  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp30-108daaf57fed/bundle.zip",
-  "sha256": "4891251262ba2903ac40607b5f8e8d7068e58548b5d7ec88390a93a41c68c097",
-  "note": "本次更新\n· 新增 Beast 职阶与 6 名从者：盖提亚、提亚马特、杀生院祈荒〔兽〕、迦摩〔兽〕、所多玛之兽／德拉科、埃列什基伽勒〔兽〕，图鉴 384 → 390\n· 新增剧本「兽之圣杯」：召唤的从者是 Beast 时自动触发，全员敌对、没有同盟，令咒只剩两画，第 3/5/7 天各来一支人理讨伐队\n· 新增剧本「十四人大乱斗」：13 位 NPC 御主同时入场，加你共 14 组，同盟作废、全员互斗，自然发生约一成\n· 两张剧本都能在「剧本设置」里改成开启/每次/关闭",
-  "updated_at": "2026-12-01T13:48:16Z",
+  "version": "p34-108daaf57fed",
+  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp34-108daaf57fed/bundle.zip",
+  "sha256": "bcc94bbdf917657b2b155d92ec89b125f13c9db3889fd78c6ca05433648443ce",
+  "note": "本次更新\n· 修好 Beast 召唤后没有进入「兽之圣杯」的问题：剧本改为随资源包直接写入游戏本体，安装旧版也能靠热更触发\n· Beast 职阶新增强力被动：每天结束按信赖回复从者体力与御主魔力（12 + 信赖×0.12），御主魔力上限 40 + 回路×12 再 +50（即 150）\n· 埃列什基伽勒〔兽〕面板与宝具等级随信赖成长：从基础 D/C 起，每 10 点信赖提升一档，100 点信赖时全部到 EX\n· 默认语言改为简体中文，进游戏不再先显示英文；屏幕按 100% 比例渲染，不跟随系统字体缩放\n· 自动更新改为后台静默下载，界面下方不再挂下载进度，也不弹更新说明；想手动看进度可长按菜单「立即检查更新」",
+  "updated_at": "2026-12-01T14:46:36Z",
   "delta": {
-    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp30-108daaf57fed/bundle-delta.zip",
-    "sha256": "20f404a9e86554a864c9e07241c4f77c3d1c5b5211cf17d67d92c2a29463a5e4",
-    "from": "p29-108daaf57fed",
-    "files": 9
+    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp34-108daaf57fed/bundle-delta.zip",
+    "sha256": "5f96c41eb57d9e7d8fe59ff25ff8f19167aee2ea7c4ab01563d5e8ac8fc3b371",
+    "from": "p30-108daaf57fed",
+    "files": 3
   }
 }
