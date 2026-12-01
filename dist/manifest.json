@@ -1,13 +1,13 @@
 {
-  "version": "p29-108daaf57fed",
-  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp29-108daaf57fed/bundle.zip",
-  "sha256": "6cf7b09965ea662aeb05adbe264ac1e1200387cd14ef0873cf29fd8315881bc4",
-  "note": "本次更新\n· Alter Ego（分身职阶）从者由 2 名扩充到 18 名：阿斯卡拉福斯、超级班扬、冲田总司〔Alter〕、芙萝拉、拉斯普京、机械伊丽亲二人、Kazuradrop、Kingprotea、芦屋道满、巴泽特、热内斯·克莱恩、杀生院祈荒、太岁星君、响＆千键、徐福、幼体／提亚马特、志度内\n· 全部按 fgo.wiki 数据填写六维、宝具名与阶级，头像取官方卡面／立绘头像\n· 图鉴从 366 名增至 384 名，Alter Ego 分类不再只有两人",
-  "updated_at": "2026-12-01T13:23:30Z",
+  "version": "p30-108daaf57fed",
+  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp30-108daaf57fed/bundle.zip",
+  "sha256": "4891251262ba2903ac40607b5f8e8d7068e58548b5d7ec88390a93a41c68c097",
+  "note": "本次更新\n· 新增 Beast 职阶与 6 名从者：盖提亚、提亚马特、杀生院祈荒〔兽〕、迦摩〔兽〕、所多玛之兽／德拉科、埃列什基伽勒〔兽〕，图鉴 384 → 390\n· 新增剧本「兽之圣杯」：召唤的从者是 Beast 时自动触发，全员敌对、没有同盟，令咒只剩两画，第 3/5/7 天各来一支人理讨伐队\n· 新增剧本「十四人大乱斗」：13 位 NPC 御主同时入场，加你共 14 组，同盟作废、全员互斗，自然发生约一成\n· 两张剧本都能在「剧本设置」里改成开启/每次/关闭",
+  "updated_at": "2026-12-01T13:48:16Z",
   "delta": {
-    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp29-108daaf57fed/bundle-delta.zip",
-    "sha256": "ea273142640b0274e2db0840e05e8a62ae7026856ee9b7fe4a73201fa5a39538",
-    "from": "p28-108daaf57fed",
-    "files": 20
+    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp30-108daaf57fed/bundle-delta.zip",
+    "sha256": "20f404a9e86554a864c9e07241c4f77c3d1c5b5211cf17d67d92c2a29463a5e4",
+    "from": "p29-108daaf57fed",
+    "files": 9
   }
 }
