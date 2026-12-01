@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>圣杯满溢之夜 · 最新安装包</title>
+<style>body{background:#0d0f16;color:#e8ddc4;font-family:system-ui,-apple-system,"PingFang SC",sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}
+main{text-align:center;padding:24px}a{display:inline-block;margin-top:18px;padding:14px 26px;border:1px solid #c9a45c;border-radius:10px;color:#f2e2b4;text-decoration:none;font-weight:600}
+p{color:#9c9484;font-size:14px;line-height:1.7}</style></head>
+<body><main>
+<h1>圣杯满溢之夜</h1>
+<p id="s">正在获取最新版本…</p>
+<a id="b" href="https://gh-proxy.com/https://github.com/982412146a-dotcom/holygrail-night/releases/download/apk/holygrail-latest.apk">开始下载</a>
+<p>覆盖安装即可，存档会保留。</p>
+</main>
+<script>
+fetch('latest.json?t='+Date.now()).then(r=>r.json()).then(d=>{
+  document.getElementById('b').href=d.apk;
+  document.getElementById('s').textContent='最新版本 v'+d.ver+' · '+d.note;
+  setTimeout(()=>{location.replace(d.apk)}, 400);
+}).catch(()=>{document.getElementById('s').textContent='备用线路已启用，点下面的按钮下载';});
+</script></body></html>
