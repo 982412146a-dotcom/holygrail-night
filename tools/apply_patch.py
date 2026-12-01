@@ -86,7 +86,13 @@ def main():
     html = open(idx, "rb").read().decode("utf-8", "surrogateescape")
     faces = 0
     if MARK_FACES not in html:
-        m = re.sub(r"faces72\.([0-9a-f]{6,})\.webp", "faces72.webp", html)
+        # 网页里所有资源都带内容哈希（faces72.70b98692.webp 等），包里是无哈希文件，统一改回
+        html2 = re.sub(r"([A-Za-z0-9_\-]+)\.([0-9a-f]{6,})\.(webp|png|jpg|jpeg|gif|mp3|ogg|wav|js|css|json|woff2?|ttf)",
+                       r"\1.\3", html)
+        if html2 != html:
+            html = html2
+            faces += 1
+        m = html
         if m != html:
             html = m
             faces += 1
