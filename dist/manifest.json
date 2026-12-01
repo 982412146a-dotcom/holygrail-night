@@ -1,13 +1,13 @@
 {
-  "version": "p43-108daaf57fed",
-  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp43-108daaf57fed/bundle.zip",
-  "sha256": "b2a2206223f9c14d57fb85af2654b193e7f621f408154e08feeacb3058a74b05",
-  "note": "本次更新\n· 修正 Beast 魔力上限：现在 Beast 局固定为 150，不再随魔术回路高低浮动\n· 修正埃列什基伽勒〔兽〕宝具等级不随信赖变化的问题：之前宝具面板被强制显示 C，现在按信赖成长，100 点信赖到 EX\n· 六维面板同样随信赖成长，每 10 点一档",
-  "updated_at": "2026-12-01T16:19:30Z",
+  "version": "p44-108daaf57fed",
+  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp44-108daaf57fed/bundle.zip",
+  "sha256": "09e2e2106f8391bc39c9ee61579adb138e9f4845199d7e9b3a5df0c8348b8837",
+  "note": "本次更新\n· 兽之圣杯支持中途触发：如果 Beast 是在战争中/读档后才成为你的从者，第二天会自动补上兽之圣杯，不用重开\n· 从者魔力（蓝条）上限在 Beast 局提高到 150，每日回复也不再卡 100\n· 御主魔力上限继续固定 150",
+  "updated_at": "2026-12-01T16:44:40Z",
   "delta": {
-    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp43-108daaf57fed/bundle-delta.zip",
-    "sha256": "8102093107c243d281f633723750282692e072f72708f0330731417efd06e6de",
-    "from": "p41-108daaf57fed",
-    "files": 1
+    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp44-108daaf57fed/bundle-delta.zip",
+    "sha256": "f28b6bce735e0526eeb18a4c87bb5db79211566b787c73f993525816531d5b6d",
+    "from": "p43-108daaf57fed",
+    "files": 2
   }
 }
