@@ -1,13 +1,13 @@
 {
-  "version": "p25-108daaf57fed",
-  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp25-108daaf57fed/bundle.zip",
-  "sha256": "5db85d16b5b4d402241f130935666c2f5e9c3a04bc296ad4dafeee6990fe52d1",
-  "note": "本次更新\n· 头像自检：启动时检查本地资源包，缺立绘/缺雪碧图会自动作废并整包重下，不会再留着黑头像\n· 长按画面新增「修复头像：重新下载资源包」，一键清掉本地包重下，专治羁绊召唤里的黑块\n· 立绘清单仍按本机真实文件生成，缺图统一显示问号菱形",
-  "updated_at": "2026-12-01T12:18:17Z",
+  "version": "p26-108daaf57fed",
+  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp26-108daaf57fed/bundle.zip",
+  "sha256": "79842012b8943ddab12af2568b1f23c9c29cb69d41a3af3d3096af97c5c7e34b",
+  "note": "本次更新\n· 羁绊召唤卡片头像改为直接取官方立绘（30px 菱形 <img>），不再走小尺寸雪碧图，彻底告别黑块\n· 缺立绘的从者（征氏姐妹等 11 名）显示问号，不会留黑块\n· 图鉴保持原样（原本就正常），立绘仍用官方素材",
+  "updated_at": "2026-12-01T12:43:14Z",
   "delta": {
-    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp25-108daaf57fed/bundle-delta.zip",
-    "sha256": "f0a7949aa5d8bb9caf5bc192e796f9d77ec8d76c83c0d8c6cab6f22b2f776b94",
-    "from": "p24-108daaf57fed",
+    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp26-108daaf57fed/bundle-delta.zip",
+    "sha256": "a22d5600001dbb491c5db7490fcebc1e0ca23f8422e1cf82105617551e983ddc",
+    "from": "p25-108daaf57fed",
     "files": 0
   }
 }
