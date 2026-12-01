@@ -1,13 +1,13 @@
 {
-  "version": "p26-108daaf57fed",
-  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp26-108daaf57fed/bundle.zip",
-  "sha256": "79842012b8943ddab12af2568b1f23c9c29cb69d41a3af3d3096af97c5c7e34b",
-  "note": "本次更新\n· 羁绊召唤卡片头像改为直接取官方立绘（30px 菱形 <img>），不再走小尺寸雪碧图，彻底告别黑块\n· 缺立绘的从者（征氏姐妹等 11 名）显示问号，不会留黑块\n· 图鉴保持原样（原本就正常），立绘仍用官方素材",
-  "updated_at": "2026-12-01T12:43:14Z",
+  "version": "p27-108daaf57fed",
+  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp27-108daaf57fed/bundle.zip",
+  "sha256": "8e488bdf5a436c838dc3f28e225204472a23c5650baa91d9f7dcfb563e604f36",
+  "note": "本次更新\n· 补齐最后 11 名官方没有愚人节立绘的从者头像：周瑜、稗田阿礼、甲贺三郎、源义仲、参孙、玉藻艾莉亚、伊吹童子、赵云、鬼子母神、柳生宗矩、征氏姐妹\n· 头像按各自传说形象、职阶配色单独绘制，统一 240×240，与其余立绘同规格\n· 现在图鉴 / 羁绊召唤 366 名从者全部有头像，不再有问号",
+  "updated_at": "2026-12-01T12:55:48Z",
   "delta": {
-    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp26-108daaf57fed/bundle-delta.zip",
-    "sha256": "a22d5600001dbb491c5db7490fcebc1e0ca23f8422e1cf82105617551e983ddc",
-    "from": "p25-108daaf57fed",
-    "files": 0
+    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp27-108daaf57fed/bundle-delta.zip",
+    "sha256": "7cacc03885c7009f9b5b0bbb592b97064c6ed24783b39da5850bd85b28b81437",
+    "from": "p26-108daaf57fed",
+    "files": 12
   }
 }
