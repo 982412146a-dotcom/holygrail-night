@@ -58,14 +58,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--bundle", default="dist/bundle")
     ap.add_argument("--patch", default="patch")
-    a = ap.parse_args()
+    ARGS = ap.parse_args()
 
-    idx = os.path.join(a.bundle, "index.html")
+    idx = os.path.join(ARGS.bundle, "index.html")
     if not os.path.isfile(idx):
         print("找不到", idx)
         return 1
 
-    classes_js = open(os.path.join(a.patch, "classes.js"), encoding="utf-8").read().strip()
+    classes_js = open(os.path.join(ARGS.patch, "classes.js"), encoding="utf-8").read().strip()
     html = open(idx, "rb").read().decode("utf-8", "surrogateescape")
 
     changed = 0
@@ -81,8 +81,8 @@ def main():
         open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
 
     # 立绘
-    src_p = os.path.join(a.patch, "portraits")
-    dst_p = os.path.join(a.bundle, "assets", "portraits")
+    src_p = os.path.join(ARGS.patch, "portraits")
+    dst_p = os.path.join(ARGS.bundle, "assets", "portraits")
     os.makedirs(dst_p, exist_ok=True)
     copied = 0
     if os.path.isdir(src_p):
@@ -95,13 +95,13 @@ def main():
                 copied += 1
 
     # 从者数据
-    src_j = os.path.join(a.patch, "heroes_extra.json")
-    dst_dir = os.path.join(a.bundle, "assets", "patch")
+    src_j = os.path.join(ARGS.patch, "heroes_extra.json")
+    dst_dir = os.path.join(ARGS.bundle, "assets", "patch")
     os.makedirs(dst_dir, exist_ok=True)
     if os.path.exists(src_j):
         shutil.copy2(src_j, os.path.join(dst_dir, "heroes_extra.json"))
     # 剧本补丁脚本
-    src_s = os.path.join(a.patch, "scen.js")
+    src_s = os.path.join(ARGS.patch, "scen.js")
     if os.path.exists(src_s):
         shutil.copy2(src_s, os.path.join(dst_dir, "scen.js"))
 
@@ -351,7 +351,7 @@ def main():
     html = open(idx, "rb").read().decode("utf-8", "surrogateescape")
     scen = 0
     if "/*HG-SCEN*/" not in html:
-        sp = os.path.join(a.patch, "scen.js")
+        sp = os.path.join(ARGS.patch, "scen.js")
         if os.path.exists(sp):
             js = open(sp, encoding="utf-8").read()
             if "const cn0=x=>" in html:
