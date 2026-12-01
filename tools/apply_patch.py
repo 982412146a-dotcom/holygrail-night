@@ -16,6 +16,7 @@
 """
 import argparse
 import os
+import re
 import shutil
 import sys
 
@@ -24,6 +25,7 @@ OLD_ARR = "['sword','lance','bow','rider','caster','shadow','berserk','judge','a
 NEW_ARR = ("['sword','lance','bow','rider','caster','shadow','berserk','judge','avenger','moon','ego',"
            "'shielder','foreigner','pretender']")
 MARK = "/*HG-PATCH-CLASSES*/"
+MARK_FACES = "/*HG-PATCH-FACES*/"
 
 
 def main():
@@ -73,7 +75,40 @@ def main():
     if os.path.exists(src_j):
         shutil.copy2(src_j, os.path.join(dst_dir, "heroes_extra.json"))
 
-    print("apply_patch: index 改动 {} 处，立绘新增/更新 {} 张".format(changed, copied))
+    # 头像修复：网页里头像雪碧图带内容哈希（faces72.70b98692.webp），包里是无哈希的；
+    # 而且雪碧图只收了基础从者，新增从者没有格子 —— 让 faceHtml 对没有格子的从者直接用立绘。
+    html = open(idx, "rb").read().decode("utf-8", "surrogateescape")
+    faces = 0
+    if MARK_FACES not in html:
+        m = re.sub(r"faces72\.([0-9a-f]{6,})\.webp", "faces72.webp", html)
+        if m != html:
+            html = m
+            faces += 1
+        f = html.find("function faceHtml(")
+        if f >= 0:
+            ids = []
+            if os.path.isdir(dst_p):
+                for name in os.listdir(dst_p):
+                    low = name.lower()
+                    if not (low.endswith(".webp") or low.endswith(".png")):
+                        continue
+                    if low.startswith("faces"):
+                        continue
+                    stem = name[: name.rfind(".")]
+                    if re.fullmatch(r"[A-Za-z0-9_]+", stem):
+                        ids.append(stem + ":1")
+            ids.sort()
+            decl = MARK_FACES + ";var ART_OK={" + ",".join(ids) + "};\n"
+            html = html[:f] + decl + html[f:]
+            html = html.replace("const i=FACE_I[id], unk=o.unk||i==null",
+                                "const i=FACE_I[id], unk=o.unk||(i==null&&!ART_OK[id])")
+            html = html.replace("if(o.art) return", "if(o.art||i==null) return")
+            html = html.replace("pf${o.art&&!unk?' art':''}", "pf${(o.art||i==null)&&!unk?' art':''}")
+            faces += 1
+        if faces:
+            open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
+
+    print("apply_patch: index 改动 {} 处，立绘新增/更新 {} 张，头像 {} 处".format(changed, copied, faces))
     return 0
 
 
