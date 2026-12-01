@@ -54,6 +54,13 @@ jobs:
           echo "release=p${GITHUB_RUN_NUMBER}-${UP}" >> "$GITHUB_OUTPUT"
           echo "upstream=$UP" >> "$GITHUB_OUTPUT"
 
+      - name: 读取更新说明
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          MARK=$(cat patch/marker.txt 2>/dev/null || echo default)
+          python3 tools/notes.py "$MARK" > dist/note.txt
+          cat dist/note.txt
+
       - name: 生成资源包与清单
         if: steps.diff.outputs.changed == 'true'
         run: |
@@ -66,7 +73,7 @@ jobs:
             --delta-url "https://github.com/${{ github.repository }}/releases/download/v${{ steps.diff.outputs.release }}/bundle-delta.zip" \
             --prev-files dist/prev_files.json \
             --prev-version "$PREV" \
-            --note "圣杯满溢之夜 资源包（含从者 / 职阶补丁）"
+            --note "$(cat dist/note.txt)"
 
       - name: 提交版本号
         if: steps.diff.outputs.changed == 'true'
@@ -89,10 +96,7 @@ jobs:
             dist/bundle.zip
             dist/bundle-delta.zip
             dist/manifest.json
-          body: |
-            内容版本：${{ steps.diff.outputs.release }}（上游 ${{ steps.diff.outputs.upstream }}）
-            已内置从者 / 职阶补丁：盾兵・降临者・伪装者 + 图鉴扩充。
-            App 启动时读取 dist/manifest.json，版本更新会自动热更新。
+          body_path: dist/note.txt
 
       - name: 刷新 CDN 缓存
         if: steps.diff.outputs.changed == 'true'
