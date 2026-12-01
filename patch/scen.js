@@ -1,4 +1,4 @@
-/* ===== HG 剧本：兽之圣杯（Beast 专属高难） · 十四人大乱斗 ===== */
+/*HG-SCEN*/ /* ===== HG 剧本：兽之圣杯 · 十四人大乱斗 · Beast 被动 · 埃列什基伽勒成长 ===== */
 function __HGScnCfg(){
   var d={beastAeon:'always',rumble:'nat'};
   try{
@@ -60,8 +60,30 @@ function __HGBuild(h,w,pairs){
   if(h.cls==='beast'&&c.beastAeon!=='off'){ __HGBeast(h,w,pairs); return; }
   if(c.rumble==='always'||(c.rumble!=='off'&&Math.random()<.1)) __HGRumble(h,w,pairs);
 }
+/* 兽之躯：每天自行恢复体力与魔力，魔力上限比常人多出 50 */
+function __HGBeastPassive(w,h){
+  if(!h||h.cls!=='beast') return;
+  var t=Math.max(0,Math.min(100,w.trust||0));
+  var heal=Math.round(12+t*0.12);
+  w.sm=clamp((w.sm==null?100:w.sm)+heal);
+  w.hp=clamp((w.hp==null?100:w.hp)+Math.round(heal*0.8));
+  try{ if(typeof S!=='undefined'&&S&&S.st){ S.st.mana=clamp((S.st.mana||0)+Math.round(heal*0.7)); } }catch(e){}
+  if(w.day%4===0) log('兽的伤口在夜里自己合上了。魔力也一点点涨回来——比人类该有的快得多。','war');
+}
+/* 埃列什基伽勒：面板与宝具等级随信赖成长，每 10 点上一档，100 时全部到 EX */
+var __HG_G=['E','D','C','B','A','A+','A++','EX'];
+function __HGEresh(w,h){
+  if(!h||h.id!=='ereshbeast') return;
+  if(!h.__hgBase) h.__hgBase={s:(h.s||[]).slice(),r:(h.art&&h.art.r)||'C'};
+  var t=Math.max(0,Math.min(100,w.trust||0)), k=t/100, b=h.__hgBase;
+  var npb=__HG_G.indexOf(b.r); if(npb<0) npb=2;
+  h.s=b.s.map(function(x){ var q=__HG_G.indexOf(x); if(q<0) q=2; return __HG_G[Math.min(7,Math.round(q+(7-q)*k))]; });
+  h.art.r=__HG_G[Math.min(7,Math.round(npb+(7-npb)*k))];
+}
 function __HGDay(w){
   if(!w||w.ended) return;
+  var h=null; try{ h=(S&&S.hero)?H_BY[S.hero]:null; }catch(e){ h=null; }
+  if(h){ __HGBeastPassive(w,h); __HGEresh(w,h); }
   if(w.hgNoAlly){ var i=0; for(i=0;i<w.pairs.length;i++) w.pairs[i].ally=false; }
   if(!w.beastAeon) return;
   if(w.beastAeon.q.indexOf(w.day)<0) return;
@@ -75,5 +97,4 @@ function __HGDay(w){
   log('他们不是为了圣杯来的。他们是来确认：这一次，兽会不会再长大。','war');
   if(w.beastAeon.n===3) log('最后一支讨伐队进城时，街上已经没有别人了。剩下的，只有兽、圣杯，和你。','war');
 }
-
 try{ if(typeof window!=='undefined'){ window.__HG={b:__HGBuild,d:__HGDay,c:__HGScnCfg}; } }catch(e){}

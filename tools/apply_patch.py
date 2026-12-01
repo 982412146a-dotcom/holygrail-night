@@ -37,6 +37,23 @@ MARK_ENEMY = "/*HG-ENEMY*/"
 MARK_BDFACE = "/*HG-BDFACE*/"
 
 
+SCEN_HTML = (
+    '<div class="scn-cat">专属剧本</div>'
+    '<div class="scn-sec" id="scnAeon"><div class="scn-t">兽之圣杯（Beast 专属）<span class="scn-new">NEW</span></div>'
+    '<div class="scn-seg" role="group" aria-label="兽之圣杯">'
+    '<button type="button" data-k="beastAeon" data-m="always">开启</button>'
+    '<button type="button" data-k="beastAeon" data-m="off">关闭</button></div>'
+    '<p>召唤的从者是 Beast 职阶时自动触发：全员敌对、没有同盟，第三/五/七天各有一支人理讨伐队进城，御主令咒只剩两画。</p>'
+    '<p class="scn-st" id="scnStAeon"></p></div>'
+    '<div class="scn-sec" id="scnRumble"><div class="scn-t">十四人大乱斗<span class="scn-new">NEW</span></div>'
+    '<div class="scn-seg" role="group" aria-label="十四人大乱斗">'
+    '<button type="button" data-k="rumble" data-m="nat">自然发生</button>'
+    '<button type="button" data-k="rumble" data-m="always">每次</button>'
+    '<button type="button" data-k="rumble" data-m="off">关闭</button></div>'
+    '<p>十三位 NPC 御主同时入场，加上你一共十四组；同盟全部作废，所有人互相都是敌人。</p>'
+    '<p class="scn-st" id="scnStRumble"></p></div>'
+)
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--bundle", default="dist/bundle")
@@ -329,6 +346,62 @@ def main():
             bdface = 1
             open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
             print("  羁绊弹窗头像补丁 1 处")
+
+    # 剧本补丁（兽之圣杯 / 十四人大乱斗 / Beast 被动）：直接写进 index，老客户端只靠热更也能生效
+    html = open(idx, "rb").read().decode("utf-8", "surrogateescape")
+    scen = 0
+    if "/*HG-SCEN*/" not in html:
+        sp = os.path.join(a.patch, "scen.js")
+        if os.path.exists(sp):
+            js = open(sp, encoding="utf-8").read()
+            if "const cn0=x=>" in html:
+                html = html.replace("const cn0=x=>", js + "\nconst cn0=x=>", 1)
+                scen += 1
+            html = html.replace(",'shielder','foreigner','pretender']", ",'shielder','foreigner','pretender','beast']")
+            war_old = "S.war.crisis=crisisRoll(h,pairs); S.war.cupPure=!S.war.crisis; if(S.war.crisis) S.war.altarDay=99;"
+            if war_old in html:
+                html = html.replace(war_old, war_old + " try{__HGBuild(h,S.war,pairs);}catch(e){}", 1)
+                scen += 1
+            day_old = "w.day++; w.night=w.day; w.tod='낮';"
+            if day_old in html:
+                html = html.replace(day_old, day_old + " try{__HGDay(w);}catch(e){}", 1)
+                scen += 1
+            coal_old = "const coalBusy=()=>{ const w=W(); return"
+            if coal_old in html:
+                html = html.replace(coal_old, "const coalBusy=()=>{ const w=W(); if(w&&w.hgNoAlly) return null; return", 1)
+            aggr_old = "function npcAggr(p){ const t=H_BY[p.hero].traits;"
+            if aggr_old in html:
+                html = html.replace(aggr_old, "function npcAggr(p){ const w0=W(); if(w0&&w0.rumble) return 1.7; const t=H_BY[p.hero].traits;", 1)
+            cap_old = "const manaCap = ()=>40+S.circuit*12;"
+            if cap_old in html:
+                html = html.replace(cap_old, "const manaCap = ()=>(40+S.circuit*12)+((typeof S!=='undefined'&&S&&S.hero&&H_BY[S.hero]&&H_BY[S.hero].cls==='beast')?50:0);", 1)
+            dom_old = "return {black:u.black&&SCN_MODES.includes(m.black)?m.black:'nat',beast:u.beast&&SCN_MODES.includes(m.beast)?m.beast:'nat'};"
+            if dom_old in html:
+                html = html.replace(dom_old, "return {black:u.black&&SCN_MODES.includes(m.black)?m.black:'nat',beast:u.beast&&SCN_MODES.includes(m.beast)?m.beast:'nat',beastAeon:(u.beastAeon&&SCN_MODES.includes(m.beastAeon)?m.beastAeon:'always'),rumble:(u.rumble&&SCN_MODES.includes(m.rumble)?m.rumble:'nat')};", 1)
+            st_old = "$('#scnStBlack').textContent=SCN_ST[c.black]; $('#scnStBeast').textContent=SCN_STX[c.beast];"
+            if st_old in html:
+                html = html.replace(st_old, st_old + " if($('#scnStAeon'))$('#scnStAeon').textContent=c.beastAeon==='off'?'兽之圣杯不会发生。':'召唤的从者是 Beast 时自动进入兽之圣杯。'; if($('#scnStRumble'))$('#scnStRumble').textContent=c.rumble==='always'?'每一场都是十四组的大乱斗。':c.rumble==='off'?'大乱斗不会发生。':'十场里约一场会变成十四组的大乱斗。';", 1)
+            both = '<p class="scn-st hidden" id="scnBoth"'
+            if both in html:
+                html = html.replace(both, SCEN_HTML + both, 1)
+            if scen:
+                open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
+                print("  剧本补丁 {} 段".format(scen))
+
+    # 二次修正（已装过 p30 剧本补丁的客户端也生效）：成长函数取不到英雄、默认语言落到英文
+    if "/*HG-SCEN2*/" not in html:
+        fixed = 0
+        bad = "try{ h=hero(); }catch(e){ h=null; }"
+        good = "try{ h=(S&&S.hero)?H_BY[S.hero]:null; }catch(e){ h=null; }"
+        if bad in html:
+            html = html.replace(bad, good)
+            fixed += 1
+        if "?'pt':'en'}catch(e){}" in html:
+            html = html.replace("?'pt':'en'}catch(e){}", "?'pt':'zhs'}catch(e){}")
+            fixed += 1
+        html = "<!--HG-SCEN2-->" + html
+        open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
+        print("  剧本修正 {} 处（Beast 被动/成长取英雄、默认中文）".format(fixed))
 
     print("apply_patch: index 改动 {} 处，立绘新增/更新 {} 张，头像 {} 处，加权 {} 处，全头像 {} 处，职阶特性 {} 处，战斗台词 {} · 青子 {} · 敌方随机 {} · 羁绊弹窗 {}".format(
         changed, copied, faces, boosted, avatars, traits, btext, aoko, enemy, bdface))
