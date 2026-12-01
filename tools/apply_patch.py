@@ -15,6 +15,7 @@
     python3 tools/apply_patch.py --bundle dist/bundle --patch patch
 """
 import argparse
+import json
 import os
 import re
 import shutil
@@ -26,6 +27,7 @@ NEW_ARR = ("['sword','lance','bow','rider','caster','shadow','berserk','judge','
            "'shielder','foreigner','pretender']")
 MARK = "/*HG-PATCH-CLASSES*/"
 MARK_FACES = "/*HG-PATCH-FACES*/"
+MARK_BOOST = "/*HG-PATCH-BOOST*/"
 
 
 def main():
@@ -108,7 +110,35 @@ def main():
         if faces:
             open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
 
-    print("apply_patch: index 改动 {} 处，立绘新增/更新 {} 张，头像 {} 处".format(changed, copied, faces))
+    # 新从者加权：sumW() 是"召从者"和"出圣遗物"共用的权重表，新从者 ×3
+    html = open(idx, "rb").read().decode("utf-8", "surrogateescape")
+    boosted = 0
+    if MARK_BOOST not in html and os.path.exists(src_j):
+        ids = []
+        try:
+            heroes = json.load(open(src_j, encoding="utf-8"))
+            ids = [h["id"] for h in heroes if isinstance(h, dict) and "id" in h]
+        except Exception as e:
+            print("  ! 读从者数据失败", e)
+        a = html.find("function sumW(h){")
+        if a >= 0 and ids:
+            b = html.find("return m; }", a)
+            if b >= 0:
+                b += len("return m; }")
+                fn = ("function sumW(h){ let m=1; const b=H.bias?H.bias():null;"
+                      " if(b){ if(b.fresh&&b.fresh.includes(h.id)) m*=2;"
+                      " if(b.pickup&&pickupLive()&&PICKUP.ids.includes(h.id)) m*=3; }"
+                      " if(BOOST[h.id]) m*=3; return m; }")
+                decl = MARK_BOOST + ";var BOOST={" + ",".join(i + ":1" for i in ids) + "};\n"
+                html = html[:a] + decl + fn + html[b:]
+                old_f = "HEROES.filter(x=>!CLS[x.cls].sp&&!own.includes(x.id)&&(!pool||pool(x)))"
+                new_f = "HEROES.filter(x=>(!CLS[x.cls].sp||BOOST[x.id])&&!own.includes(x.id)&&(!pool||pool(x)))"
+                if old_f in html:
+                    html = html.replace(old_f, new_f)
+                boosted = 1
+                open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
+
+    print("apply_patch: index 改动 {} 处，立绘新增/更新 {} 张，头像 {} 处，加权 {} 处".format(changed, copied, faces, boosted))
     return 0
 
 
