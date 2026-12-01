@@ -30,6 +30,8 @@ MARK_FACES = "/*HG-PATCH-FACES*/"
 MARK_BOOST = "/*HG-PATCH-BOOST*/"
 MARK_AVATAR = "/*HG-PATCH-AVATAR*/"
 MARK_TRAITS = "/*HG-PATCH-TRAITS*/"
+MARK_BTEXT = "/*HG-PATCH-BTEXT*/"
+MARK_LINES = "/*HG-AUTOLINES*/"
 
 
 def main():
@@ -198,8 +200,36 @@ def main():
             traits = 1
             open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
 
-    print("apply_patch: index 改动 {} 处，立绘新增/更新 {} 张，头像 {} 处，加权 {} 处，全头像 {} 处，职阶特性 {}".format(
-        changed, copied, faces, boosted, avatars, traits))
+    # 战斗台词兜底：新从者没有 HLINE 条目时不能让 pickNR(undefined) 抛异常，否则战斗中会直接卡死
+    html = open(idx, "rb").read().decode("utf-8", "surrogateescape")
+    btext = 0
+    if MARK_BTEXT not in html:
+        reps2 = [
+            ("const pool=e.revealed? HLINE[eh.id] : (GLINE[e.cls]||GLINE.sword);",
+             "const pool=(e.revealed&&HLINE[eh.id]&&HLINE[eh.id].length)? HLINE[eh.id] : (GLINE[e.cls]||GLINE.sword);"),
+            ("function pickNR(pool,key){ S._lastL=S._lastL||{}; const last=S._lastL[key]; const c=pool.length>1?pool.filter(x=>x!==last):pool; const v=pick(c); S._lastL[key]=v; return v; }",
+             "function pickNR(pool,key){ S._lastL=S._lastL||{}; pool=(pool&&pool.length)?pool:['…'];"
+             " const last=S._lastL[key]; const c=pool.length>1?pool.filter(x=>x!==last):pool;"
+             " const v=pick(c)||pool[0]; S._lastL[key]=v; return v; }"),
+        ]
+        nrep = 0
+        for old_s, new_s in reps2:
+            if old_s in html:
+                html = html.replace(old_s, new_s)
+                nrep += 1
+        anchor2 = "for(const k in HLINE2){ if(HLINE[k]) HLINE[k].push(HLINE2[k]); }"
+        autolines = ("\n/*" + "HG-AUTOLINES" + "*/;(function(){for(var i=0;i<HEROES.length;i++){var h=HEROES[i];if(!HLINE[h.id]){"
+                     "HLINE[h.id]=['“'+h.name+'。要叫，就这样叫吧。”','“'+h.title+'——这名字不算错。”','“'+h.relic+'……还在这里。”'];}}})();\n")
+        if anchor2 in html and MARK_LINES not in html:
+            html = html.replace(anchor2, anchor2 + autolines)
+            nrep += 1
+        if nrep:
+            html = MARK_BTEXT + html
+            btext = 1
+            open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
+
+    print("apply_patch: index 改动 {} 处，立绘新增/更新 {} 张，头像 {} 处，加权 {} 处，全头像 {} 处，职阶特性 {} 处，战斗台词 {}".format(
+        changed, copied, faces, boosted, avatars, traits, btext))
     return 0
 
 
