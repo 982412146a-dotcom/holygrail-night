@@ -83,6 +83,10 @@ def main():
     os.makedirs(dst_dir, exist_ok=True)
     if os.path.exists(src_j):
         shutil.copy2(src_j, os.path.join(dst_dir, "heroes_extra.json"))
+    # 剧本补丁脚本
+    src_s = os.path.join(a.patch, "scen.js")
+    if os.path.exists(src_s):
+        shutil.copy2(src_s, os.path.join(dst_dir, "scen.js"))
 
     # 头像修复：网页里头像雪碧图带内容哈希（faces72.70b98692.webp），包里是无哈希的；
     # 而且雪碧图只收了基础从者，新增从者没有格子 —— 让 faceHtml 对没有格子的从者直接用立绘。
