@@ -1,13 +1,13 @@
 {
-  "version": "p21-108daaf57fed",
-  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp21-108daaf57fed/bundle.zip",
-  "sha256": "054286d0bfcf2c69522f8d2893f9bbde24b0b9bc48c3777ea546cfc6ea0b9ca7",
+  "version": "p22-108daaf57fed",
+  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp22-108daaf57fed/bundle.zip",
+  "sha256": "4a33c2af847dc6b449a76be91e9561dc148a89dcf5c6aea7f7cbeb8c7fd40b7d",
   "note": "圣杯满溢之夜 资源包（含从者 / 职阶补丁）",
-  "updated_at": "2026-12-01T09:04:42Z",
+  "updated_at": "2026-12-01T09:40:24Z",
   "delta": {
-    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp21-108daaf57fed/bundle-delta.zip",
-    "sha256": "442095dc8bca397d7fd3b43d2bb2a2672128870acac57b6affe62c3c094a1e88",
-    "from": "p19-108daaf57fed",
-    "files": 0
+    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp22-108daaf57fed/bundle-delta.zip",
+    "sha256": "43d9d584f5f78c244017c2d68d9dcf0b09e223ac3120b4405fcbd3e35aa97db1",
+    "from": "p21-108daaf57fed",
+    "files": 1
   }
 }
