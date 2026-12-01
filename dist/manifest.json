@@ -1,13 +1,13 @@
 {
-  "version": "p28-108daaf57fed",
-  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp28-108daaf57fed/bundle.zip",
-  "sha256": "4282881c725daec87f70ec376c1c43609c206aff6c9f0a603c57252b0efa4252",
-  "note": "本次更新\n· 修好羁绊召唤整屏弹窗（最近的羁绊召唤 + 契约过的从者 366 名）里的问号头像：原版只认 147 名基础从者的雪碧图索引，新增从者一律显示问号\n· 判定改成「本机有立绘就显示」，现在全部 366 名都能看到头像\n· 上一条合成头像照旧生效，问号不再出现",
-  "updated_at": "2026-12-01T13:03:06Z",
+  "version": "p29-108daaf57fed",
+  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp29-108daaf57fed/bundle.zip",
+  "sha256": "6cf7b09965ea662aeb05adbe264ac1e1200387cd14ef0873cf29fd8315881bc4",
+  "note": "本次更新\n· Alter Ego（分身职阶）从者由 2 名扩充到 18 名：阿斯卡拉福斯、超级班扬、冲田总司〔Alter〕、芙萝拉、拉斯普京、机械伊丽亲二人、Kazuradrop、Kingprotea、芦屋道满、巴泽特、热内斯·克莱恩、杀生院祈荒、太岁星君、响＆千键、徐福、幼体／提亚马特、志度内\n· 全部按 fgo.wiki 数据填写六维、宝具名与阶级，头像取官方卡面／立绘头像\n· 图鉴从 366 名增至 384 名，Alter Ego 分类不再只有两人",
+  "updated_at": "2026-12-01T13:23:30Z",
   "delta": {
-    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp28-108daaf57fed/bundle-delta.zip",
-    "sha256": "6c281fa3d339813bda40c40c80411baf1fea69b0301d6063047accf604824a52",
-    "from": "p27-108daaf57fed",
-    "files": 1
+    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp29-108daaf57fed/bundle-delta.zip",
+    "sha256": "ea273142640b0274e2db0840e05e8a62ae7026856ee9b7fe4a73201fa5a39538",
+    "from": "p28-108daaf57fed",
+    "files": 20
   }
 }
