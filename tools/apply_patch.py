@@ -373,8 +373,16 @@ def main():
             if aggr_old in html:
                 html = html.replace(aggr_old, "function npcAggr(p){ const w0=W(); if(w0&&w0.rumble) return 1.7; const t=H_BY[p.hero].traits;", 1)
             cap_old = "const manaCap = ()=>40+S.circuit*12;"
+            cap_prev = "const manaCap = ()=>(40+S.circuit*12)+((typeof S!=='undefined'&&S&&S.hero&&H_BY[S.hero]&&H_BY[S.hero].cls==='beast')?50:0);"
+            cap_150 = "const manaCap = ()=>(((typeof S!=='undefined'&&S&&S.hero&&H_BY[S.hero]&&H_BY[S.hero].cls==='beast'))?150:(40+S.circuit*12));"
             if cap_old in html:
-                html = html.replace(cap_old, "const manaCap = ()=>(40+S.circuit*12)+((typeof S!=='undefined'&&S&&S.hero&&H_BY[S.hero]&&H_BY[S.hero].cls==='beast')?50:0);", 1)
+                html = html.replace(cap_old, cap_150, 1)
+            if cap_prev in html:
+                html = html.replace(cap_prev, cap_150)
+            art_old = "(ARTX[h.id]||{r:'C',k:'특수',x:h.art.d})"
+            art_new = "(ARTX[h.id]||{r:(h.art&&h.art.r)||'C',k:'특수',x:h.art.d})"
+            if art_old in html:
+                html = html.replace(art_old, art_new)
             dom_old = "return {black:u.black&&SCN_MODES.includes(m.black)?m.black:'nat',beast:u.beast&&SCN_MODES.includes(m.beast)?m.beast:'nat'};"
             if dom_old in html:
                 html = html.replace(dom_old, "return {black:u.black&&SCN_MODES.includes(m.black)?m.black:'nat',beast:u.beast&&SCN_MODES.includes(m.beast)?m.beast:'nat',beastAeon:(u.beastAeon&&SCN_MODES.includes(m.beastAeon)?m.beastAeon:'always'),rumble:(u.rumble&&SCN_MODES.includes(m.rumble)?m.rumble:'nat')};", 1)
