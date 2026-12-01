@@ -33,6 +33,7 @@ MARK_TRAITS = "/*HG-PATCH-TRAITS*/"
 MARK_BTEXT = "/*HG-PATCH-BTEXT*/"
 MARK_LINES = "/*HG-AUTOLINES*/"
 MARK_AOKO = "/*HG-AOKO*/"
+MARK_ENEMY = "/*HG-ENEMY*/"
 
 
 def main():
@@ -276,8 +277,44 @@ def main():
             open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
             print("  青子变身补丁 {} 处".format(aoko))
 
-    print("apply_patch: index 改动 {} 处，立绘新增/更新 {} 张，头像 {} 处，加权 {} 处，全头像 {} 处，职阶特性 {} 处，战斗台词 {} · 青子 {}".format(
-        changed, copied, faces, boosted, avatars, traits, btext, aoko))
+    # 敌方编成更随机：加权抽取 + 最近遇到过的从者降权 + 职阶重复 + 特殊职阶更常见
+    html = open(idx, "rb").read().decode("utf-8", "surrogateescape")
+    enemy = 0
+    if MARK_ENEMY not in html:
+        anchor0 = "const W=()=>S.war;"
+        helper = ("/*HG-ENEMY*/function enemyWeight(x){"
+                  " const seen=(typeof S!=='undefined'&&S&&S.enemySeen)||[];"
+                  " const k=seen.indexOf(x.id);"
+                  " const d=k<0?1:(k<7?.25:k<16?.5:.8);"
+                  " const b=(typeof BOOST!=='undefined'&&BOOST[x.id])?1.5:1;"
+                  " return b*d; }\n")
+        if anchor0 in html:
+            html = html.replace(anchor0, helper + anchor0, 1)
+            enemy += 1
+        if "const hh=pick(hs);" in html:
+            html = html.replace("const hh=pick(hs);", "const hh=(hs.length>1?wpick(hs,enemyWeight):null)||hs[0];", 1)
+            enemy += 1
+        if "const others = shuffle(NORMAL.filter(c=>c!==h.cls));" in html:
+            html = html.replace("const others = shuffle(NORMAL.filter(c=>c!==h.cls));",
+                "const others = shuffle(NORMAL.filter(c=>c!==h.cls));"
+                " /*HG-ENEMY*/if(ch(.45)&&others.length>3){ const j=ri(1,others.length-1); others[j]=others[ri(0,j-1)]; }", 1)
+            enemy += 1
+        if "if(ch(.12)){ const gen=SPECIAL.filter(c=>c!==h.cls&&HEROES.some(x=>x.cls===c&&!MOON_GATED.has(x.id)));" in html:
+            html = html.replace("if(ch(.12)){ const gen=SPECIAL.filter(c=>c!==h.cls&&HEROES.some(x=>x.cls===c&&!MOON_GATED.has(x.id)));",
+                "if(ch(.22)){ const gen=SPECIAL.filter(c=>c!==h.cls&&HEROES.some(x=>x.cls===c&&!MOON_GATED.has(x.id)));", 1)
+            enemy += 1
+        if "const gq=ghostSeat(h,pairs);" in html:
+            html = html.replace("const gq=ghostSeat(h,pairs);",
+                "/*HG-ENEMY*/S.enemySeen=(pairs.map(p=>p.hero).concat(S.enemySeen||[])).slice(0,24);\n    "
+                "const gq=ghostSeat(h,pairs);", 1)
+            enemy += 1
+        if enemy:
+            html = MARK_ENEMY + html
+            open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
+            print("  敌方随机补丁 {} 处".format(enemy))
+
+    print("apply_patch: index 改动 {} 处，立绘新增/更新 {} 张，头像 {} 处，加权 {} 处，全头像 {} 处，职阶特性 {} 处，战斗台词 {} · 青子 {} · 敌方随机 {}".format(
+        changed, copied, faces, boosted, avatars, traits, btext, aoko, enemy))
     return 0
 
 
