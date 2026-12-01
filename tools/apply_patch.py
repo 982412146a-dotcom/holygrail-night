@@ -406,6 +406,23 @@ def main():
         open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
         print("  剧本修正 {} 处（Beast 被动/成长取英雄、默认中文）".format(fixed))
 
+    # 文档头归一：补丁标记原先被写在 <!doctype html> 前面，浏览器会进入怪异模式导致整页排版错乱
+    prefix = ""
+    while html.startswith("/*HG-"):
+        end = html.find("*/")
+        if end < 0:
+            break
+        prefix += html[:end + 2]
+        html = html[end + 2:]
+    if prefix:
+        if html[:15].lower().startswith("<!doctype html>"):
+            gt = html.find(">") + 1
+            html = html[:gt] + prefix + html[gt:]
+        else:
+            html = prefix + html
+        open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
+        print("  文档头归一：doctype 已回到第一行")
+
     print("apply_patch: index 改动 {} 处，立绘新增/更新 {} 张，头像 {} 处，加权 {} 处，全头像 {} 处，职阶特性 {} 处，战斗台词 {} · 青子 {} · 敌方随机 {} · 羁绊弹窗 {}".format(
         changed, copied, faces, boosted, avatars, traits, btext, aoko, enemy, bdface))
     return 0
