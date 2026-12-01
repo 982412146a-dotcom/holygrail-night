@@ -60,12 +60,12 @@ function __HGBuild(h,w,pairs){
   if(h.cls==='beast'&&c.beastAeon!=='off'){ __HGBeast(h,w,pairs); return; }
   if(c.rumble==='always'||(c.rumble!=='off'&&Math.random()<.1)) __HGRumble(h,w,pairs);
 }
-/* 兽之躯：每天自行恢复体力与魔力，魔力上限比常人多出 50 */
+/* 兽之躯：每天自行恢复体力与魔力，从者魔力上限提高到 150 */
 function __HGBeastPassive(w,h){
   if(!h||h.cls!=='beast') return;
   var t=Math.max(0,Math.min(100,w.trust||0));
   var heal=Math.round(12+t*0.12);
-  w.sm=clamp((w.sm==null?100:w.sm)+heal);
+  w.sm=Math.min(150,clamp((w.sm==null?100:w.sm)+heal));
   w.hp=clamp((w.hp==null?100:w.hp)+Math.round(heal*0.8));
   try{ if(typeof S!=='undefined'&&S&&S.st){ S.st.mana=clamp((S.st.mana||0)+Math.round(heal*0.7)); } }catch(e){}
   if(w.day%4===0) log('兽的伤口在夜里自己合上了。魔力也一点点涨回来——比人类该有的快得多。','war');
@@ -84,6 +84,8 @@ function __HGDay(w){
   if(!w||w.ended) return;
   var h=null; try{ h=(S&&S.hero)?H_BY[S.hero]:null; }catch(e){ h=null; }
   if(h){ __HGBeastPassive(w,h); __HGEresh(w,h); }
+  // 中途才召唤出 Beast（或读档进城）时补触发兽之圣杯，不必重开一局
+  if(h&&h.cls==='beast'&&!w.beastAeon&&(w.day||0)>0&&__HGScnCfg().beastAeon!=='off'){ __HGBeast(h,w,w.pairs); }
   if(w.hgNoAlly){ var i=0; for(i=0;i<w.pairs.length;i++) w.pairs[i].ally=false; }
   if(!w.beastAeon) return;
   if(w.beastAeon.q.indexOf(w.day)<0) return;
