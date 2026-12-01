@@ -417,11 +417,18 @@ def main():
     if prefix:
         if html[:15].lower().startswith("<!doctype html>"):
             gt = html.find(">") + 1
-            html = html[:gt] + prefix + html[gt:]
+            html = html[:gt] + "<!--" + prefix + "-->" + html[gt:]
         else:
-            html = prefix + html
+            html = "<!--" + prefix + "-->" + html
         open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
         print("  文档头归一：doctype 已回到第一行")
+
+    import re as _re
+    _m = _re.match(r"(<!doctype html>)((?:/\*HG-[A-Za-z0-9-]*/)+)", html, _re.I)
+    if _m:
+        html = _m.group(1) + "<!--" + _m.group(2) + "-->" + html[_m.end():]
+        open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
+        print("  文档头标记已包进注释")
 
     print("apply_patch: index 改动 {} 处，立绘新增/更新 {} 张，头像 {} 处，加权 {} 处，全头像 {} 处，职阶特性 {} 处，战斗台词 {} · 青子 {} · 敌方随机 {} · 羁绊弹窗 {}".format(
         changed, copied, faces, boosted, avatars, traits, btext, aoko, enemy, bdface))
