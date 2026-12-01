@@ -34,6 +34,7 @@ MARK_BTEXT = "/*HG-PATCH-BTEXT*/"
 MARK_LINES = "/*HG-AUTOLINES*/"
 MARK_AOKO = "/*HG-AOKO*/"
 MARK_ENEMY = "/*HG-ENEMY*/"
+MARK_BDFACE = "/*HG-BDFACE*/"
 
 
 def main():
@@ -313,8 +314,20 @@ def main():
             open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
             print("  敌方随机补丁 {} 处".format(enemy))
 
-    print("apply_patch: index 改动 {} 处，立绘新增/更新 {} 张，头像 {} 处，加权 {} 处，全头像 {} 处，职阶特性 {} 处，战斗台词 {} · 青子 {} · 敌方随机 {}".format(
-        changed, copied, faces, boosted, avatars, traits, btext, aoko, enemy))
+    # 羁绊召唤整屏弹窗的圆形头像：原版只认 FACE_I，新增从者全变问号
+    html = open(idx, "rb").read().decode("utf-8", "surrogateescape")
+    bdface = 0
+    if MARK_BDFACE not in html:
+        old_cond = "id&&typeof FACE_I!=='undefined'&&FACE_I[id]!=null?"
+        new_cond = "id&&((typeof ART_OK!=='undefined'&&ART_OK[id])||(typeof FACE_I!=='undefined'&&FACE_I[id]!=null))?"
+        if old_cond in html:
+            html = MARK_BDFACE + html.replace(old_cond, new_cond, 1)
+            bdface = 1
+            open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
+            print("  羁绊弹窗头像补丁 1 处")
+
+    print("apply_patch: index 改动 {} 处，立绘新增/更新 {} 张，头像 {} 处，加权 {} 处，全头像 {} 处，职阶特性 {} 处，战斗台词 {} · 青子 {} · 敌方随机 {} · 羁绊弹窗 {}".format(
+        changed, copied, faces, boosted, avatars, traits, btext, aoko, enemy, bdface))
     return 0
 
 
