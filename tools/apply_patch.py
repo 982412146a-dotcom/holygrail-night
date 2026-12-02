@@ -40,16 +40,16 @@ MARK_BDFACE = "/*HG-BDFACE*/"
 SCEN_HTML = (
     '<div class="scn-cat">专属剧本</div>'
     '<div class="scn-sec" id="scnAeon"><div class="scn-t">兽之圣杯（Beast 专属）<span class="scn-new">NEW</span></div>'
-    '<div class="scn-seg" role="group" aria-label="兽之圣杯">'
-    '<button type="button" data-k="beastAeon" data-m="always">开启</button>'
-    '<button type="button" data-k="beastAeon" data-m="off">关闭</button></div>'
+    '<div class="scn-seg bp-sm" role="group" aria-label="兽之圣杯">'
+    '<button type="button" class="bp-o" data-k="beastAeon" data-m="always">开启</button>'
+    '<button type="button" class="bp-o" data-k="beastAeon" data-m="off">关闭</button></div>'
     '<p>召唤的从者是 Beast 职阶时自动触发：全员敌对、没有同盟，第三/五/七天各有一支人理讨伐队进城，御主令咒只剩两画。</p>'
     '<p class="scn-st" id="scnStAeon"></p></div>'
     '<div class="scn-sec" id="scnRumble"><div class="scn-t">十四人大乱斗<span class="scn-new">NEW</span></div>'
-    '<div class="scn-seg" role="group" aria-label="十四人大乱斗">'
-    '<button type="button" data-k="rumble" data-m="nat">自然发生</button>'
-    '<button type="button" data-k="rumble" data-m="always">每次</button>'
-    '<button type="button" data-k="rumble" data-m="off">关闭</button></div>'
+    '<div class="scn-seg bp-sm" role="group" aria-label="十四人大乱斗">'
+    '<button type="button" class="bp-o" data-k="rumble" data-m="nat">自然发生</button>'
+    '<button type="button" class="bp-o" data-k="rumble" data-m="always">每次</button>'
+    '<button type="button" class="bp-o" data-k="rumble" data-m="off">关闭</button></div>'
     '<p>十三位 NPC 御主同时入场，加上你一共十四组；同盟全部作废，所有人互相都是敌人。</p>'
     '<p class="scn-st" id="scnStRumble"></p></div>'
 )
@@ -397,8 +397,8 @@ def main():
             if hide_old in html:
                 html = html.replace(hide_old, "el.querySelector('.bp-scn').hidden=false;")
 
-            both = '<p class="scn-st hidden" id="scnBoth"'
-            if both in html:
+            both = '<p class="bp-both" hidden>'
+            if both in html and 'id="scnAeon"' not in html:
                 html = html.replace(both, SCEN_HTML + both, 1)
             if scen:
                 open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
