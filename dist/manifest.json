@@ -1,13 +1,13 @@
 {
-  "version": "p52-108daaf57fed",
-  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp52-108daaf57fed/bundle.zip",
-  "sha256": "edb6d70a3dbe1cd45e4c7633053c1291f3423f3922e3efdcdd4f030d30c88713",
-  "note": "本次更新\n· 十四人大乱斗进入剧本选择：设置里的「专属剧本」区不再被隐藏，兽之圣杯和大乱斗都能直接看到并切换\n· 大乱斗的 14 组限制在常规七骑士（剑/弓/枪/骑/术/杀/狂），原本随机进来的额外职阶会被换成七骑士\n· 已打过的旧存档读档后同样按新规则生效",
-  "updated_at": "2026-12-02T02:52:19Z",
+  "version": "p54-108daaf57fed",
+  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp54-108daaf57fed/bundle.zip",
+  "sha256": "4ecb60c9c74d4ab4d5eebb9ee5ad616217b67a53e989c3c658aeaa2ae1188408",
+  "note": "244 位新从者按 fgo.wiki 补全持有技/职阶技，详情页不再空白",
+  "updated_at": "2026-12-02T03:06:15Z",
   "delta": {
-    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp52-108daaf57fed/bundle-delta.zip",
-    "sha256": "7db8c87e31ace484e2946c7a6ec25cbe580cfeed3a784515a0834c8dd04d5607",
-    "from": "p50-108daaf57fed",
-    "files": 1
+    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp54-108daaf57fed/bundle-delta.zip",
+    "sha256": "09c465d945ca7f3c9021cb204be02de6cea1f4805c39f1cda98e87e8c3ce19e6",
+    "from": "p52-108daaf57fed",
+    "files": 2
   }
 }
