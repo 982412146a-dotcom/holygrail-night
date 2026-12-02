@@ -389,6 +389,10 @@ def main():
             st_old = "$('#scnStBlack').textContent=SCN_ST[c.black]; $('#scnStBeast').textContent=SCN_STX[c.beast];"
             if st_old in html:
                 html = html.replace(st_old, st_old + " if($('#scnStAeon'))$('#scnStAeon').textContent=c.beastAeon==='off'?'兽之圣杯不会发生。':'召唤的从者是 Beast 时自动进入兽之圣杯。'; if($('#scnStRumble'))$('#scnStRumble').textContent=c.rumble==='always'?'每一场都是十四组的大乱斗。':c.rumble==='off'?'大乱斗不会发生。':'十场里约一场会变成十四组的大乱斗。';", 1)
+            save_old = "if(u.black||u.beast){ const m=store.get(K_SCN)||{}; for(const k of ['black','beast']) if(u[k]&&scnSel[k]) m[k]=scnSel[k]; store.set(K_SCN,m); }"
+            if save_old in html:
+                html = html.replace(save_old, "const m=store.get(K_SCN)||{}; for(const k of ['black','beast']) if(u[k]&&scnSel[k]) m[k]=scnSel[k]; for(const k2 of ['beastAeon','rumble']) if(scnSel[k2]) m[k2]=scnSel[k2]; store.set(K_SCN,m);")
+
             hide_old = "el.querySelector('.bp-scn').hidden=!(u.black||u.beast);"
             if hide_old in html:
                 html = html.replace(hide_old, "el.querySelector('.bp-scn').hidden=false;")
