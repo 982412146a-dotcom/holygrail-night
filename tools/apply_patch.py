@@ -389,6 +389,10 @@ def main():
             st_old = "$('#scnStBlack').textContent=SCN_ST[c.black]; $('#scnStBeast').textContent=SCN_STX[c.beast];"
             if st_old in html:
                 html = html.replace(st_old, st_old + " if($('#scnStAeon'))$('#scnStAeon').textContent=c.beastAeon==='off'?'兽之圣杯不会发生。':'召唤的从者是 Beast 时自动进入兽之圣杯。'; if($('#scnStRumble'))$('#scnStRumble').textContent=c.rumble==='always'?'每一场都是十四组的大乱斗。':c.rumble==='off'?'大乱斗不会发生。':'十场里约一场会变成十四组的大乱斗。';", 1)
+            hide_old = "el.querySelector('.bp-scn').hidden=!(u.black||u.beast);"
+            if hide_old in html:
+                html = html.replace(hide_old, "el.querySelector('.bp-scn').hidden=false;")
+
             both = '<p class="scn-st hidden" id="scnBoth"'
             if both in html:
                 html = html.replace(both, SCEN_HTML + both, 1)

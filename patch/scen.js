@@ -24,9 +24,26 @@ function __HGMk(w,hero,pw,hp,seals,tac,tag){
   w.pairs.push(q);
   return q;
 }
+var __HG_SEVEN=['sword','bow','lance','rider','caster','shadow','berserk'];
+function __HGNormalizePairs(w,h){
+  var used=[h.id], k=0;
+  for(k=0;k<w.pairs.length;k++){
+    var p=w.pairs[k];
+    if(!p||p.hero===h.id) continue;
+    var hh=H_BY[p.hero];
+    if(hh&&CLS[hh.cls]&&!CLS[hh.cls].sp) { used.push(hh.id); continue; }
+    var cls=__HG_SEVEN[Math.floor(Math.random()*__HG_SEVEN.length)];
+    var pool=__HGPool(cls,used,0);
+    if(!pool.length){ cls=__HG_SEVEN[Math.floor(Math.random()*__HG_SEVEN.length)]; pool=__HGPool(cls,used,0); }
+    if(!pool.length) continue;
+    var nh=pool[Math.floor(Math.random()*pool.length)];
+    used.push(nh.id);
+    p.hero=nh.id; p.cls=nh.cls; p.known=false; p.revealed=false; p.intel=0;
+  }
+}
 function __HGRumble(h,w,pairs){
   w.rumble=1; w.hgNoAlly=1;
-  var used=[h.id], clsAll=Object.keys(CLS).filter(function(c){ return !CLS[c].sp; }), n=0;
+  var used=[h.id], clsAll=__HG_SEVEN.slice(), n=0;
   for(n=0;n<7;n++){
     var cls=clsAll[Math.floor(Math.random()*clsAll.length)];
     var pool=__HGPool(cls,used,0);
@@ -35,6 +52,7 @@ function __HGRumble(h,w,pairs){
     used.push(hh.id);
     __HGMk(w,hh,52+Math.floor(Math.random()*22),78,2,'reckless','rumble');
   }
+  __HGNormalizePairs(w,h);
   w.seals=Math.max(2,w.seals);
   w.fort=Math.max(8,w.fort-6);
   log('十四个御主在同一夜举起了手背。圣杯把本该七个人分的东西，摊成了十四份——没有盟约，只有最后站着的那一个。','war');
