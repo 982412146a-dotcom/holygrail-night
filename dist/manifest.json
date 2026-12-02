@@ -1,13 +1,13 @@
 {
-  "version": "p54-108daaf57fed",
-  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp54-108daaf57fed/bundle.zip",
-  "sha256": "4ecb60c9c74d4ab4d5eebb9ee5ad616217b67a53e989c3c658aeaa2ae1188408",
-  "note": "244 位新从者按 fgo.wiki 补全持有技/职阶技，详情页不再空白",
-  "updated_at": "2026-12-02T03:06:15Z",
+  "version": "p56-108daaf57fed",
+  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp56-108daaf57fed/bundle.zip",
+  "sha256": "4143bf9c13fa016a0b3f8071e83644b432de96150698af47a3a002dd2fa580a9",
+  "note": "十四人大乱斗重新开放额外职阶，7 个特殊职阶各一名 NPC",
+  "updated_at": "2026-12-02T03:17:23Z",
   "delta": {
-    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp54-108daaf57fed/bundle-delta.zip",
-    "sha256": "09c465d945ca7f3c9021cb204be02de6cea1f4805c39f1cda98e87e8c3ce19e6",
-    "from": "p52-108daaf57fed",
+    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp56-108daaf57fed/bundle-delta.zip",
+    "sha256": "bf957dfe4c0d18c21998fa9dd3c434f1e4e3aca7585040a9c589eaf74711e72c",
+    "from": "p54-108daaf57fed",
     "files": 2
   }
 }
