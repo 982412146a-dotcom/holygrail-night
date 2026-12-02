@@ -1,13 +1,13 @@
 {
-  "version": "p56-108daaf57fed",
-  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp56-108daaf57fed/bundle.zip",
-  "sha256": "4143bf9c13fa016a0b3f8071e83644b432de96150698af47a3a002dd2fa580a9",
-  "note": "十四人大乱斗重新开放额外职阶，7 个特殊职阶各一名 NPC",
-  "updated_at": "2026-12-02T03:17:23Z",
+  "version": "p57-108daaf57fed",
+  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp57-108daaf57fed/bundle.zip",
+  "sha256": "708a1de3e5e88be31df8d94948cdadb05e5579f584b167401dd038cceb91d824",
+  "note": "新从者技能名回译并接入战斗判定，避免全部按白值攻击结算",
+  "updated_at": "2026-12-02T04:51:01Z",
   "delta": {
-    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp56-108daaf57fed/bundle-delta.zip",
-    "sha256": "bf957dfe4c0d18c21998fa9dd3c434f1e4e3aca7585040a9c589eaf74711e72c",
-    "from": "p54-108daaf57fed",
+    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp57-108daaf57fed/bundle-delta.zip",
+    "sha256": "c6de3b11bff9e1f48f11d9cb7782c45882e1a8978677516caa0ddc3bb880c237",
+    "from": "p56-108daaf57fed",
     "files": 2
   }
 }
