@@ -12,7 +12,7 @@ function __HGScnCfg(){
 }
 function __HGSum(x){ var n=0,i=0; for(i=0;i<5;i++) n+=RANKV[x.s[i]]||3; return n; }
 function __HGPool(cls,notIds,top){
-  var p=HEROES.filter(function(x){ return x.cls===cls&&!CLS[x.cls].sp&&notIds.indexOf(x.id)<0; });
+  var p=HEROES.filter(function(x){ return x.cls===cls&&notIds.indexOf(x.id)<0; });
   if(top){ p.sort(function(a,b){ return __HGSum(b)-__HGSum(a); }); p=p.slice(0,Math.min(top,p.length)); }
   return p;
 }
@@ -26,38 +26,39 @@ function __HGMk(w,hero,pw,hp,seals,tac,tag){
   return q;
 }
 var __HG_SEVEN=['sword','bow','lance','rider','caster','shadow','berserk'];
-function __HGNormalizePairs(w,h){
-  var used=[h.id], k=0;
-  for(k=0;k<w.pairs.length;k++){
-    var p=w.pairs[k];
-    if(!p||p.hero===h.id) continue;
-    var hh=H_BY[p.hero];
-    if(hh&&CLS[hh.cls]&&!CLS[hh.cls].sp) { used.push(hh.id); continue; }
-    var cls=__HG_SEVEN[Math.floor(Math.random()*__HG_SEVEN.length)];
-    var pool=__HGPool(cls,used,0);
-    if(!pool.length){ cls=__HG_SEVEN[Math.floor(Math.random()*__HG_SEVEN.length)]; pool=__HGPool(cls,used,0); }
-    if(!pool.length) continue;
-    var nh=pool[Math.floor(Math.random()*pool.length)];
-    used.push(nh.id);
-    p.hero=nh.id; p.cls=nh.cls; p.known=false; p.revealed=false; p.intel=0;
-  }
-}
+var __HG_EXTRA=['avenger','judge','moon','ego','shielder','foreigner','pretender'];
+function __HGNormalizePairs(w,h){ /* 2.35：不再把额外职阶换回七骑士 */ }
 function __HGRumble(h,w,pairs){
   w.rumble=1; w.hgNoAlly=1;
-  var used=[h.id], clsAll=__HG_SEVEN.slice(), n=0;
-  for(n=0;n<7;n++){
-    var cls=clsAll[Math.floor(Math.random()*clsAll.length)];
-    var pool=__HGPool(cls,used,0);
-    if(!pool.length){ n--; continue; }
-    var hh=pool[Math.floor(Math.random()*pool.length)];
-    used.push(hh.id);
+  var ex=__HG_EXTRA.filter(function(k){return CLS[k];});
+  var st=__HG_SEVEN.slice();
+  for(var i=st.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=st[i]; st[i]=st[j]; st[j]=t; }
+  var sched=ex.concat(st.slice(0,13-ex.length));
+  for(var i=sched.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=sched[i]; sched[i]=sched[j]; sched[j]=t; }
+  var used=[h.id], np=[], k=0;
+  for(k=0;k<w.pairs.length;k++){ if(w.pairs[k]&&w.pairs[k].hero!==h.id) np.push(w.pairs[k]); }
+  function put(p,cls){
+    var pool=__HGPool(cls,used,0), hh=null, tries=0, alt=null;
+    while(!pool.length && tries<sched.length){ alt=sched[tries++]; pool=__HGPool(alt,used,0); if(pool.length) cls=alt; }
+    if(!pool.length){ for(var z=0;z<__HG_SEVEN.length;z++){ pool=__HGPool(__HG_SEVEN[z],used,0); if(pool.length){cls=__HG_SEVEN[z];break;} } }
+    if(!pool.length) return false;
+    hh=pool[Math.floor(Math.random()*pool.length)]; used.push(hh.id);
+    p.hero=hh.id; p.cls=hh.cls; p.known=false; p.revealed=false; p.intel=0;
+    return true;
+  }
+  var n=0;
+  for(n=0;n<np.length && n<sched.length;n++) put(np[n],sched[n]);
+  for(;n<sched.length;n++){
+    var cls=sched[n], pool=__HGPool(cls,used,0), hh=null;
+    if(!pool.length){ for(var z=0;z<sched.length;z++){ pool=__HGPool(sched[z],used,0); if(pool.length){cls=sched[z];break;} } }
+    if(!pool.length) continue;
+    hh=pool[Math.floor(Math.random()*pool.length)]; used.push(hh.id);
     __HGMk(w,hh,52+Math.floor(Math.random()*22),78,2,'reckless','rumble');
   }
-  __HGNormalizePairs(w,h);
   w.seals=Math.max(2,w.seals);
   w.fort=Math.max(8,w.fort-6);
   log('十四个御主在同一夜举起了手背。圣杯把本该七个人分的东西，摊成了十四份——没有盟约，只有最后站着的那一个。','war');
-  log('这一夜没有同盟。谁先出手，谁就先少一个敌人；也可能先少一个自己。','war');
+  log('这一夜没有同盟。复仇者、裁定者、月之癌、他人格、盾兵、降临者、伪装者都来了；谁先出手，谁就先少一个敌人。','war');
 }
 function __HGBeast(h,w,pairs){
   w.beastAeon={q:[3,5,7],n:0}; w.hgNoAlly=1;
