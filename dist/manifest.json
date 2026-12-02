@@ -1,13 +1,13 @@
 {
-  "version": "p57-108daaf57fed",
-  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp57-108daaf57fed/bundle.zip",
-  "sha256": "708a1de3e5e88be31df8d94948cdadb05e5579f584b167401dd038cceb91d824",
+  "version": "p58-fcf230ea6b28",
+  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp58-fcf230ea6b28/bundle.zip",
+  "sha256": "24a4fa20e98872b68c5876ea235af683b6b8a062640ee8a94d4360a9a7d27609",
   "note": "新从者技能名回译并接入战斗判定，避免全部按白值攻击结算",
-  "updated_at": "2026-12-02T04:51:01Z",
+  "updated_at": "2026-12-02T18:43:18Z",
   "delta": {
-    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp57-108daaf57fed/bundle-delta.zip",
-    "sha256": "c6de3b11bff9e1f48f11d9cb7782c45882e1a8978677516caa0ddc3bb880c237",
-    "from": "p56-108daaf57fed",
-    "files": 2
+    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp58-fcf230ea6b28/bundle-delta.zip",
+    "sha256": "9e658b101c6baf0095577d59a60fa0850eb6e0feccc9b0d91aed9ce36a68377d",
+    "from": "p57-108daaf57fed",
+    "files": 0
   }
 }
