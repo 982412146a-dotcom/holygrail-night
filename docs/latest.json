@@ -1,1 +1,1 @@
-{"apk": "https://gh-proxy.com/https://github.com/982412146a-dotcom/holygrail-night/releases/download/apk/holygrail-latest.apk", "ver": "2.45", "note": "彻底禁用 WebView 网页缓存并按版本号重新加载，避免手机一直显示旧版大厅；页面脚本报错会显示在底部，方便定位"}
+{"apk": "https://gh-proxy.com/https://github.com/982412146a-dotcom/holygrail-night/releases/download/apk/holygrail-latest.apk", "ver": "2.46", "note": "修复开启「全部从者可选」后页面脚本报错（eDur 重复声明）导致退回旧版大厅、四个入口消失的问题"}
