@@ -1,1 +1,1 @@
-{"apk": "https://gh-proxy.com/https://github.com/982412146a-dotcom/holygrail-night/releases/download/apk/holygrail-latest.apk", "ver": "2.43", "note": "修复大厅与记录页反复切换：停用会顶替内置页的热更资源包，只使用 APK 内置完整版；羁绊召唤、图鉴、往生记录、成就恢复常显"}
+{"apk": "https://gh-proxy.com/https://github.com/982412146a-dotcom/holygrail-night/releases/download/apk/holygrail-latest.apk", "ver": "2.44", "note": "修掉大厅与设置页反复切换：不再更改大厅布局（之前强行显示面板会把宽/窄两套布局顶得来回闪），并彻底停用会顶掉内置页的网页热更包"}
