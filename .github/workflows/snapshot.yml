@@ -15,7 +15,7 @@ jobs:
           ls -l snap/index.html
           head -c 200 snap/index.html
           mkdir -p snap/portraits
-          for id in ptolemaios qinliangyu hessian; do curl -sSL --retry 3 --max-time 60 "https://holygrailwargame.cupnight.workers.dev/portraits/$id.webp" -o snap/portraits/$id.webp; done
+          for id in ptolemaios qinliangyu hessian; do curl -sSL --retry 3 --max-time 60 "https://holygrailwargame.cupnight.workers.dev/assets/portraits/$id.webp" -o snap/portraits/$id.webp; done
           ls -l snap/portraits
       - name: commit
         run: |
