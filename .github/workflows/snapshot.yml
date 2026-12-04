@@ -14,11 +14,14 @@ jobs:
           curl -sSL --retry 4 --retry-delay 3 --max-time 120 'https://holygrailwargame.cupnight.workers.dev/' -o snap/index.html
           ls -l snap/index.html
           head -c 200 snap/index.html
+          mkdir -p snap/portraits
+          for id in ptolemaios qinliangyu hessian; do curl -sSL --retry 3 --max-time 60 "https://holygrailwargame.cupnight.workers.dev/portraits/$id.webp" -o snap/portraits/$id.webp; done
+          ls -l snap/portraits
       - name: commit
         run: |
           git config user.name snapshot
           git config user.email snapshot@local
           git checkout -B upstream-snapshot
-          git add snap/index.html
+          git add snap/index.html snap/portraits
           git commit -m "snapshot $(date -u +%F-%H%M)"
           git push -f origin upstream-snapshot
