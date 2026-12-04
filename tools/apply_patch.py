@@ -357,6 +357,26 @@ def main():
             if "const cn0=x=>" in html:
                 html = html.replace("const cn0=x=>", js + "\nconst cn0=x=>", 1)
                 scen += 1
+            # 自动决定：从者 HP/魔力不满时优先“疗伤/潜伏”
+            auto_old = ("function autoChoice(d){\n"
+                        "    const ok=d.choices.map((c,i)=>[c,i]).filter(([c])=>!c.off);\n"
+                        "    const pref=ok.filter(([c])=>c.auto);")
+            auto_new = ("function autoChoice(d){\n"
+                        "    const ok=d.choices.map((c,i)=>[c,i]).filter(([c])=>!c.off);\n"
+                        "    const pr=ok.filter(([c])=>c.auto&&c.pri);\n"
+                        "    if(pr.length){ const mx=Math.max(...pr.map(([c])=>c.pri)); const top=pr.filter(([c])=>c.pri===mx); return top[Math.floor(rnd()*top.length)][1]; }\n"
+                        "    const pref=ok.filter(([c])=>c.auto);")
+            if auto_old in html:
+                html = html.replace(auto_old, auto_new, 1)
+                scen += 1
+            heal_old = "auto:w.hp<55,f:()=>w.queue.push(()=>{ w.hp=clamp(w.hp+5+"
+            if heal_old in html:
+                html = html.replace(heal_old, "auto:(w.hp<100||w.sm<(h.cls==='beast'?150:100)),pri:2,f:()=>w.queue.push(()=>{ w.hp=clamp(w.hp+5+", 1)
+                scen += 1
+            hide_old = "auto:w.hp<50||w.sm<35,f:()=>{w.hid=true;"
+            if hide_old in html:
+                html = html.replace(hide_old, "auto:(w.hp<100||w.sm<(h.cls==='beast'?150:100)),pri:2,f:()=>{w.hid=true;", 1)
+                scen += 1
             html = html.replace(",'shielder','foreigner','pretender']", ",'shielder','foreigner','pretender','beast']")
             war_old = "S.war.crisis=crisisRoll(h,pairs); S.war.cupPure=!S.war.crisis; if(S.war.crisis) S.war.altarDay=99;"
             if war_old in html:
@@ -403,6 +423,28 @@ def main():
             if scen:
                 open(idx, "wb").write(html.encode("utf-8", "surrogateescape"))
                 print("  剧本补丁 {} 段".format(scen))
+
+    # 官方 2.05 战斗数值：普攻/魔力放出减半、宝具 ×1.3、宝具对撞基础值、Caster 以魔力减伤
+    if "/*HG-205*/" not in html:
+        n205 = 0
+        for a, b in [
+            ("const SC_COST={p:.8", "const SC_COST={p:.85"),
+            ("function npCostM(h){", "const MANA_HIT=.5, MANA_NP=1.3;\n  function npCostM(h){"),
+            ("return SC_COST[k]||1; }", "return MANA_NP*(SC_COST[k]||1); }"),
+            ("*(W().trust>=60?.85:1) : 3+(roll==null?ri(0,3):roll);", "*(W().trust>=80?.85:W().trust>=60?.9:1) : (3+(roll==null?ri(0,3):roll))*MANA_HIT;"),
+            ("if(kind==='burst') c+=MG.bcost;", "if(kind==='burst') c+=MG.bcost*MANA_HIT;"),
+            ("const NPK={rank:8,mana:3,", "const NPK={rbase:15,rank:5,mana:3,"),
+            ("let v=npRV(s.h)*NPK.rank+", "let v=(NPK.rbase+npRV(s.h)*NPK.rank)+"),
+            ("function atkM(kind,ah,P,dh,O,night){", "const eDur=(h,O)=>!!h&&h.cls==='caster'&&PV(O[3])>PV(O[2])?PV(O[2])+(PV(O[3])-PV(O[2]))*.5:PV(O[2]);\n  function atkM(kind,ah,P,dh,O,night){"),
+            ("/2-PV(O[2])", "/2-eDur(dh,O)"),
+            ("PV(P[0])-PV(O[2])", "PV(P[0])-eDur(dh,O)"),
+        ]:
+            if a in html:
+                html = html.replace(a, b, 1)
+                n205 += 1
+        if n205:
+            html = html.replace("const cn0=x=>", "/*HG-205*/\nconst cn0=x=>", 1) if "/*HG-SCEN*/" not in html else html
+            print("  2.05 战斗数值 {} 处".format(n205))
 
     # 二次修正（已装过 p30 剧本补丁的客户端也生效）：成长函数取不到英雄、默认语言落到英文
     if "/*HG-SCEN2*/" not in html:
