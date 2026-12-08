@@ -1,1 +1,1 @@
-{"apk": "https://gh-proxy.com/https://github.com/982412146a-dotcom/holygrail-night/releases/download/apk/holygrail-latest.apk", "ver": "2.53", "note": "补译许愿/遗言输入框说明：「写在下面一栏」「最后留下一句话」等拼接句不再留韩文"}
+{"apk": "https://gh-proxy.com/https://github.com/982412146a-dotcom/holygrail-night/releases/download/apk/holygrail-latest.apk", "ver": "2.54", "note": "羁绊召唤不再卡顿：377 张卡的最近同行排序改为一次读取，面板先弹后渲染，搜索框防抖，离屏卡片跳过绘制"}
