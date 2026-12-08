@@ -1,1 +1,1 @@
-{"apk": "https://gh-proxy.com/https://github.com/982412146a-dotcom/holygrail-night/releases/download/apk/holygrail-latest.apk", "ver": "2.56", "note": "修掉底部露出的 /*HG-SFX2*/ 注释字样（样式标记改为写进 style 内部）"}
+{"apk": "https://gh-proxy.com/https://github.com/982412146a-dotcom/holygrail-night/releases/download/apk/holygrail-latest.apk", "ver": "2.57", "note": "补译大厅「降生」与「开启/关闭」、开场声音提示，新增节点自动补译（解决切页后漏译）"}
