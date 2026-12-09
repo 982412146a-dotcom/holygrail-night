@@ -1,13 +1,13 @@
 {
-  "version": "p89-1b5960b90c60",
-  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp89-1b5960b90c60/bundle.zip",
-  "sha256": "6d955edf82fb849a36ca9d15fb426e87d69f86ace1396033c027555b51687a07",
+  "version": "p90-e38cb088945d",
+  "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp90-e38cb088945d/bundle.zip",
+  "sha256": "750056ef03a32ed1768ecb87522b2c8100a3485650a0d9ab2781555bfa0fe913",
   "note": "双人英灵不再受 3+3 技能上限，两人份技能合并保留（最多 5 保有 + 4 职阶）",
-  "updated_at": "2026-12-08T17:45:13Z",
+  "updated_at": "2026-12-09T18:08:26Z",
   "delta": {
-    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp89-1b5960b90c60/bundle-delta.zip",
-    "sha256": "3f36c723e59cab976f0e8e7ae5461049e0907d839adc8d0498a7526ef30710cb",
-    "from": "p80-aba6eb1b2365",
+    "zip": "https://github.com/982412146a-dotcom/holygrail-night/releases/download/vp90-e38cb088945d/bundle-delta.zip",
+    "sha256": "cb85079d86887ef1467a6b921c76527a9ea1c7f5c9597062349f4666f47b5544",
+    "from": "p89-1b5960b90c60",
     "files": 1
   }
 }
