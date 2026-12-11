@@ -1,1 +1,1 @@
-{"apk": "https://gh-proxy.com/https://github.com/982412146a-dotcom/holygrail-night/releases/download/apk/holygrail-latest.apk", "ver": "2.62", "note": "修复从者不显示：扩展数据改为随页面脚本加载（此前网络取数在应用内被拦，导致只出现官方 154 骑）；补上黑圣杯窥视缺失的 7 张图；版本角标显示实际从者数（377）"}
+{"apk": "https://gh-proxy.com/https://github.com/982412146a-dotcom/holygrail-night/releases/download/apk/holygrail-latest.apk", "ver": "2.63", "note": "修复老存档用户看不到扩展从者：从者数据并入主脚本（不再依赖取数），大厅「从者图鉴 x/154」这类旧数字自动改为 377"}
